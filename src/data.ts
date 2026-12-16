@@ -1,4 +1,5 @@
 import content from "../content/archives.json" with { type: "json" };
+import traditional from "../content/archives.zh-HK.json" with { type: "json" };
 import english from "../content/archives.en.json" with { type: "json" };
 import { language, localeEvent } from "./i18n";
 
@@ -16,18 +17,25 @@ export interface ArchiveRecord {
   source: string;
 }
 
+const localized = () =>
+  language() === "en-US"
+    ? english
+    : language() === "zh-HK"
+      ? traditional
+      : content;
+
 // Preserve record object identities and array indices used by the live scene.
 // Navigation always uses the canonical source; translated labels are display data.
 export const records: ArchiveRecord[] = content.records.map((record, index) =>
   Object.defineProperties({}, Object.fromEntries(Object.keys(record).map(key => [key, {
     enumerable: true,
-    get: () => (language() === "en-US" ? english.records[index] : record)[key as keyof ArchiveRecord],
+    get: () => localized().records[index][key as keyof ArchiveRecord],
   }]))) as ArchiveRecord,
 );
 const categorySets = [
   ["全部档案", ...content.categories],
   ["All archives", ...english.categories],
-  ["全部檔案", ...content.categories],
+  ["全部檔案", ...traditional.categories],
 ];
 export const categories = [...categorySets[0]];
 export const archiveColumns = [...content.columns];
@@ -35,7 +43,7 @@ export const categoryIndex = (value: string) => Math.max(...categorySets.map(set
 window.addEventListener(localeEvent, () => {
   const set = language() === "en-US" ? categorySets[1] : language() === "zh-HK" ? categorySets[2] : categorySets[0];
   categories.splice(0, categories.length, ...set);
-  archiveColumns.splice(0, archiveColumns.length, ...(language() === "en-US" ? english.columns : content.columns));
+  archiveColumns.splice(0, archiveColumns.length, ...localized().columns);
 });
 
 export function columnFiles(lane: number) {

@@ -1,0 +1,686 @@
+{
+  "categories": ["機構檔案", "工程研究", "生命科學", "能量研究", "特別項目"],
+  "columns": ["工程研究", "生命科學", "機構檔案", "能量研究", "特別項目"],
+  "records": [
+    {
+      "id": "X-001",
+      "title": "萊茵生命",
+      "en": "RHINE LAB, LLC.",
+      "department": "總轄構件科",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Kristen Wright / Saria",
+      "clearance": "REFERENCE AREA",
+      "abstract": "萊茵生命從克麗斯騰與塞雷婭共同創辦的研究室發展而來。這裡聚集著研究生命、能源與未知技術的人，也承受著資金、權力和成果應用的壓力。理解這家機構，需要同時閱讀它的實驗記錄與研究者的選擇。",
+      "findings": [
+        "研究方向跨越多個科屬，重大項目往往依賴跨科協作。",
+        "一項成果的技術價值，與它最終被怎樣使用，需要分別討論。",
+        "機構沿革與個人履歷交叉編目，保留不同階段的立場變化。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Rhine_Lab"
+    },
+    {
+      "id": "X-002",
+      "title": "結構與邊界",
+      "en": "STRUCTURE & BOUNDARIES",
+      "department": "工程科",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Engineering Section",
+      "clearance": "REFERENCE AREA",
+      "abstract": "把實驗室中的設想變成可運行的設施，需要解決承重、維修和人員通行這些具體問題。萊茵生命的工程人員為大型研究項目提供設備支援。本卷以設施邊界為主題，關注構想落地之後由誰維護、由誰承擔失效後果。",
+      "findings": [
+        "承載結構與生命科學意義上的結構科分屬不同問題。",
+        "比較試驗裝置與長期運行設施對檢修空間的不同要求。",
+        "為異常停機保留通道，不能只記錄設備正常工作的狀態。"
+      ],
+      "source": "https://prts.wiki/w/莱茵生命高级工程科成员"
+    },
+    {
+      "id": "X-003",
+      "title": "生命的輪廓",
+      "en": "THE CONTOUR OF LIFE",
+      "department": "結構科",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Silence",
+      "clearance": "REFERENCE AREA",
+      "abstract": "赫默在萊茵生命時期從事與源石有關的生命科學研究，後來成為羅德島的醫療幹員。她的經歷讓研究對象與患者之間的距離變得具體：一份看似完整的實驗結果，未必回答了受試者將如何生活。",
+      "findings": [
+        "把組織變化、功能變化與個人感受放在同一觀察框架中。",
+        "臨床照護記錄應與實驗階段的目標和假設相互核對。",
+        "研究中的未知應被保留下來，不能被漂亮的結論掩蓋。"
+      ],
+      "source": "https://prts.wiki/w/赫默"
+    },
+    {
+      "id": "X-004",
+      "title": "能量轉換",
+      "en": "ENERGY CONVERSION",
+      "department": "能量科",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Ferdinand Clooney",
+      "clearance": "REFERENCE AREA",
+      "abstract": "斐爾迪南與萊茵生命能量科、重大項目的資源投入關係密切。大型能源工程也因此同時是一項科研工作和一場組織協作。本卷討論能量從實驗結果走向實際應用時，效率、供給與外部利益之間的關聯。",
+      "findings": [
+        "記錄能源來源、轉換環節和最終用途之間的聯繫。",
+        "規模擴大後，單次實驗的成功不能替代持續運行的驗證。",
+        "項目的資金安排也會改變技術路線與成果使用的方向。"
+      ],
+      "source": "https://prts.wiki/w/多萝西"
+    },
+    {
+      "id": "X-005",
+      "title": "生態觀測",
+      "en": "ECOLOGICAL OBSERVATION",
+      "department": "生態科",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Muelsyse",
+      "clearance": "REFERENCE AREA",
+      "abstract": "繆爾賽思領導的生態科研究生命與環境之間的關係，也與羅德島開展聯合科研。潔淨的實驗環境對於她具有特殊意義。本卷從水體和植物的連續觀察出發，追問實驗室裡的穩定條件能夠解釋多少真實環境中的變化。",
+      "findings": [
+        "對照水體、植物與環境記錄，避免把關聯直接當作因果。",
+        "記錄採樣地點和條件，保留無法在實驗室中重現的差異。",
+        "環境淨化既影響研究結果，也關係到研究者自身的需要。"
+      ],
+      "source": "https://prts.wiki/w/缪尔赛思"
+    },
+    {
+      "id": "X-006",
+      "title": "實驗安全規範",
+      "en": "LABORATORY SAFETY",
+      "department": "防衛科",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Saria",
+      "clearance": "REFERENCE AREA",
+      "abstract": "塞雷婭兼具科研背景與異常事件處置能力，曾擔任萊茵生命防衛科主任。她的經歷提示，實驗安全不能只被理解為門禁與裝備：當項目目標與具體生命發生衝突時，必須有人擁有叫停研究並保護現場人員的能力。",
+      "findings": [
+        "事前準備應包含撤離路徑、聯絡關係與中止條件。",
+        "異常記錄需要說明影響到誰，而不只是損壞了哪些設備。",
+        "安保與科研人員應共享必要資訊，避免風險被科屬邊界隔斷。"
+      ],
+      "source": "https://prts.wiki/w/塞雷娅"
+    },
+    {
+      "id": "X-007",
+      "title": "精密儀器校準",
+      "en": "INSTRUMENT CALIBRATION",
+      "department": "工程科",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Mayer",
+      "clearance": "REFERENCE AREA",
+      "abstract": "梅爾曾為赫默參與的項目籌備和調試實驗裝置，也在魯特拉工作室持續進行機械設計。儀器把研究者的想法變成可測量的訊號；這個過程中的偏差，可能被之後的每一步計算放大。",
+      "findings": [
+        "保留測量基準、設備狀態與原始讀數之間的對應關係。",
+        "設備移交時，解釋適用條件與維護方式同樣必要。",
+        "調試人員掌握的局部經驗，應成為項目記錄的一部分。"
+      ],
+      "source": "https://prts.wiki/w/梅尔"
+    },
+    {
+      "id": "X-008",
+      "title": "邊界之外",
+      "en": "BEYOND THE HORIZON",
+      "department": "總轄構件科",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Kristen Wright",
+      "clearance": "REFERENCE AREA",
+      "abstract": "克麗斯騰把研究的方向指向泰拉天空之外。《孤星》中的探索，將關於天空的疑問變成了牽動整座特里蒙的事件。本卷收錄這一主題的觀察線索，也保留理想、隱瞞與代價之間難以消解的張力。",
+      "findings": [
+        "將對未知的追求與具體項目的執行方式分別審視。",
+        "從參與者能夠看到的資訊出發，比較他們對同一事件的判斷。",
+        "突破邊界之後，留下的人仍需要面對地面上的後果。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Lone_Trail"
+    },
+    {
+      "id": "X-009",
+      "title": "材料記憶",
+      "en": "MATERIAL MEMORY",
+      "department": "工程科",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Engineering Section",
+      "clearance": "REFERENCE AREA",
+      "abstract": "動力裝甲把材料、動力與控制系統壓縮在有限空間裡。萊茵生命的 R 系列設備為觀察這些約束提供了入口。本卷將反覆受力後的材料變化作為研究主題，關注裝置看似恢復正常時，內部是否仍保留著上一次使用的痕跡。",
+      "findings": [
+        "把外觀完好與內部狀態分開記錄，避免只依賴目視判斷。",
+        "比較可更換部件與整體承載部件的維護需求。",
+        "疲勞、磨損和重複裝配應進入同一份設備履歷。"
+      ],
+      "source": "https://prts.wiki/w/R-31重型动力装甲"
+    },
+    {
+      "id": "X-010",
+      "title": "觀測者日誌",
+      "en": "OBSERVER’S JOURNAL",
+      "department": "科考科",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Magallan",
+      "clearance": "REFERENCE AREA",
+      "abstract": "麥哲倫長期在偏遠地區開展探索，冰原是她反覆前往的研究場所。一次外勤帶回的可能只是一段影像或一件標本，卻能為下一位研究者減少一處盲區。本卷關注現場記錄如何逐漸累積成可傳遞的知識。",
+      "findings": [
+        "保留路線、天氣與觀察位置，說明資料取得時的實際條件。",
+        "把尚未解釋的現象列為問題，留待後續觀測比較。",
+        "歸檔不僅保存成功發現，也保存走錯的路與未完成的調查。"
+      ],
+      "source": "https://prts.wiki/w/Magallan"
+    },
+    {
+      "id": "X-011",
+      "title": "訊號與噪聲",
+      "en": "SIGNAL & NOISE",
+      "department": "數據資料組",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Ptilopsis",
+      "clearance": "REFERENCE AREA",
+      "abstract": "白面鴞曾是萊茵生命的數據維護人員，在羅德島繼續協助醫療記錄與資訊整理。可被檢索的數據並不自動等於可靠的知識。本卷討論記錄、篩選與解釋之間的邊界，尤其關注異常訊號被當作噪聲丟棄的可能。",
+      "findings": [
+        "保留原始記錄與處理結果，便於重新審視篩選條件。",
+        "數據缺失和異常都應明確標註，不能被預設填補。",
+        "檢索結論需要回到記錄發生的情境中解釋。"
+      ],
+      "source": "https://prts.wiki/w/白面鸮"
+    },
+    {
+      "id": "X-012",
+      "title": "明日的坐標",
+      "en": "COORDINATES OF TOMORROW",
+      "department": "總轄構件科",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Silence / Saria",
+      "clearance": "REFERENCE AREA",
+      "abstract": "重大事件之後，萊茵生命仍需要決定下一項研究要往哪裡去。赫默推動的科學倫理討論，為這種決定增加了新的尺度。本卷不把未來寫成已經完成的答案，而把研究自由、責任和合作視為需要持續協商的問題。",
+      "findings": [
+        "比較技術目標與其希望改善的具體生活之間的距離。",
+        "為不同立場留下討論的位置，記錄尚未達成的共識。",
+        "項目結束之後，仍應追蹤其對人員與環境的長期影響。"
+      ],
+      "source": "https://prts.wiki/w/淬羽赫默"
+    },
+    {
+      "id": "X-013",
+      "title": "共同的起點",
+      "en": "A SHARED BEGINNING",
+      "department": "機構沿革組",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Kristen Wright / Saria",
+      "clearance": "REFERENCE AREA",
+      "abstract": "公開的萊茵生命調查資料將早期研究室追溯至克麗斯騰與塞雷婭的合作。兩位創始人擁有相交的志向，也逐漸形成不同的判斷。本卷把機構的起點與後來的選擇並置，觀察共同的理想如何承受現實壓力。",
+      "findings": [
+        "以研究室與公司化組織兩個階段梳理機構發展。",
+        "區分事後回顧與當時能夠掌握的資訊。",
+        "共同創立機構，並不意味著之後對每一項研究都會達成一致。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Rhine_Lab_Research_Report"
+    },
+    {
+      "id": "X-014",
+      "title": "科屬之間",
+      "en": "BETWEEN SECTIONS",
+      "department": "總轄構件科",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Rhine Lab",
+      "clearance": "REFERENCE AREA",
+      "abstract": "萊茵生命的工作透過多個科屬展開：研究、設備、人員和防衛彼此依賴。赫默後來的崗位變化，也體現了科研決策與組織責任之間的聯繫。本卷以科屬協作為線索，整理資訊在機構內部如何傳遞，又可能在哪裡中斷。",
+      "findings": [
+        "區分正式職責與重大項目中臨時形成的合作關係。",
+        "交接記錄應說明尚未解決的問題，而不只是已完成的工作。",
+        "在項目跨越科屬時，明確誰能夠提出異議與追問。"
+      ],
+      "source": "https://prts.wiki/w/淬羽赫默"
+    },
+    {
+      "id": "X-015",
+      "title": "特里蒙的日常",
+      "en": "LIFE IN TRIMOUNTS",
+      "department": "地區資料組",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Muelsyse",
+      "clearance": "REFERENCE AREA",
+      "abstract": "特里蒙不僅是科研事件發生的地點，也是研究者工作、社交與生活的城市。繆爾賽思的檔案展示了實驗室之外的興趣與城市經驗。本卷從這些日常片段觀察一座科學都市：宏大的研究計劃始終由具體的人參與。",
+      "findings": [
+        "把生活空間與研究空間一併納入人物背景。",
+        "不同身份的人，對同一座城市會有不同的路線與記憶。",
+        "保留日常細節，避免人物只剩下職務與成果。"
+      ],
+      "source": "https://prts.wiki/w/缪尔赛思"
+    },
+    {
+      "id": "X-016",
+      "title": "基金會與研究室",
+      "en": "PATRONS & RESEARCH",
+      "department": "機構沿革組",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Maylander Foundation",
+      "clearance": "REFERENCE AREA",
+      "abstract": "萊茵生命的發展與外部支持者並非彼此獨立。調查資料提及梅蘭德基金會等力量與機構早期成長的聯繫。本卷關注資源支援如何使研究成為可能，也關注接受資源之後，研究目標與決策空間可能發生的變化。",
+      "findings": [
+        "把資金、設備與人員支援放在同一張項目關係圖中。",
+        "記錄合作條件與研究目標之間可能存在的張力。",
+        "對成果用途的討論，應早於成果正式交付。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Rhine_Lab_Research_Report"
+    },
+    {
+      "id": "X-017",
+      "title": "合作的介面",
+      "en": "POINTS OF CONTACT",
+      "department": "合作事務組",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Dorothy / Rhodes Island",
+      "clearance": "REFERENCE AREA",
+      "abstract": "多蘿西以萊茵生命與羅德島合作項目負責人的身份加入合作。機構之間的聯繫由此落實為具體人員、資料和研究任務。本卷關注合作如何建立信任，也關注雙方保有不同立場時，怎樣繼續進行有限而明確的協作。",
+      "findings": [
+        "把共同研究範圍與各自承擔的責任寫清楚。",
+        "人員派駐提供溝通渠道，但不代表機構立場完全一致。",
+        "合作關係應允許問題被提出，而不只展示已經達成的成果。"
+      ],
+      "source": "https://prts.wiki/w/多萝西"
+    },
+    {
+      "id": "X-018",
+      "title": "科學與人的位置",
+      "en": "SCIENCE & ITS PEOPLE",
+      "department": "總轄構件科",
+      "category": "機構檔案",
+      "date": "跨期資料彙編",
+      "lead": "Silence",
+      "clearance": "REFERENCE AREA",
+      "abstract": "赫默發起《特里蒙科學倫理聯合宣言》，並參與相關倫理事務。她把在實驗室和臨床中面對的問題帶到了更廣泛的討論中。本卷圍繞一個持續存在的難題展開：科學向前推進時，具體的人如何保有被傾聽的位置。",
+      "findings": [
+        "討論研究對象的處境，不能只討論研究能夠帶來什麼。",
+        "把同意、異議與中止作為持續過程記錄。",
+        "規範需要在具體案例中反覆檢驗，而非寫定之後便不再追問。"
+      ],
+      "source": "https://prts.wiki/w/淬羽赫默"
+    },
+    {
+      "id": "X-019",
+      "title": "咪波的工作台",
+      "en": "MEEBOO WORKBENCH",
+      "department": "魯特拉工作室",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Mayer",
+      "clearance": "REFERENCE AREA",
+      "abstract": "咪波是梅爾設計和操控的機械裝置，也是她傾注感情的作品。從工具到夥伴的距離，在維修、命名與保留舊部件這些動作中逐漸縮短。本卷以工作台為觀察位置，討論創造者如何理解自己製造的機器。",
+      "findings": [
+        "記錄設計迭代時保留下來的部件和經驗。",
+        "把操作者的熟悉程度納入設備使用條件。",
+        "維修記錄同時也是一件作品逐漸成形的歷史。"
+      ],
+      "source": "https://prts.wiki/w/梅尔"
+    },
+    {
+      "id": "X-020",
+      "title": "龍騰式支援無人機",
+      "en": "SOARING DRAGON",
+      "department": "科研設備研發科",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Magallan",
+      "clearance": "REFERENCE AREA",
+      "abstract": "麥哲倫使用的龍騰式支援無人機採用模組化設計，能夠適應不同任務。測繪與支援需求在同一套設備上相遇。本卷關注模組化帶來的靈活性，以及切換用途時必須重新確認的環境與操作條件。",
+      "findings": [
+        "將任務需求與模組選擇對應，保留切換理由。",
+        "設備能力必須結合地形、續航和回收條件判斷。",
+        "同一平台承擔多種用途時，應避免把不同模式的表現混為一談。"
+      ],
+      "source": "https://prts.wiki/w/Magallan"
+    },
+    {
+      "id": "X-021",
+      "title": "R 系列動力裝甲",
+      "en": "R-SERIES PLATFORM",
+      "department": "工程科",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Engineering Section",
+      "clearance": "REFERENCE AREA",
+      "abstract": "R 系列動力裝甲出現在萊茵生命相關實驗設施中。工程設備與武裝用途在這裡直接相接。本卷從維護與使用條件切入，觀察複雜設備如何依賴人員協作，也追問研發成果離開工作台之後所獲得的新身份。",
+      "findings": [
+        "區分設備待機、維護與投入使用時的不同狀態。",
+        "將操作者、維修人員和裝置作為關聯的系統觀察。",
+        "記錄用途變化，避免用最初的研發目標解釋所有後續行為。"
+      ],
+      "source": "https://prts.wiki/w/R-31重型动力装甲"
+    },
+    {
+      "id": "X-022",
+      "title": "傾斜的實驗室",
+      "en": "A SHIFTING LABORATORY",
+      "department": "工程科",
+      "category": "工程研究",
+      "date": "跨期資料彙編",
+      "lead": "Trimounts Laboratory",
+      "clearance": "REFERENCE AREA",
+      "abstract": "《孤星》中的實驗室具有會影響行動的重力環境，機關與可移動物體共同改變空間的使用方式。本卷把這類場景作為設施研究主題：當地面不再是穩定參照時，路徑、固定方式和操作習慣都需要重新考慮。",
+      "findings": [
+        "記錄環境切換前後，人員與設備能夠安全停留的位置。",
+        "把移動物體的路徑納入通行與觀察安排。",
+        "同一空間在不同狀態下，應擁有清楚可辨的使用條件。"
+      ],
+      "source": "https://prts.wiki/w/孤星2024"
+    },
+    {
+      "id": "X-023",
+      "title": "伊芙利特的恢復",
+      "en": "IFRIT: RECOVERY",
+      "department": "醫療協作組",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Ifrit / Silence",
+      "clearance": "REFERENCE AREA",
+      "abstract": "伊芙利特曾是萊茵生命的醫療對象，之後在羅德島由赫默照護。她的故事不應停留在異常能力或實驗經歷上。本卷把恢復、學習與日常關係放到記錄中心，關注她如何逐漸理解自己的力量，並建立自己的生活。",
+      "findings": [
+        "將身體狀態與日常適應共同記錄，避免只追蹤能力表現。",
+        "保留當事人的表達，不讓旁觀者的描述取代她的聲音。",
+        "區分歷史事件造成的影響與正在發生的改變。"
+      ],
+      "source": "https://prts.wiki/w/Ifrit"
+    },
+    {
+      "id": "X-024",
+      "title": "白面鴞的記錄方式",
+      "en": "PTILOPSIS: RECORDS",
+      "department": "醫療數據組",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Ptilopsis",
+      "clearance": "REFERENCE AREA",
+      "abstract": "白面鴞以獨特的表達方式交流，也繼續承擔醫療與資料整理工作。她的語言形式並不意味著缺乏情感。本卷關注資訊表達與人的經驗之間的關係，提醒讀者在精確的記錄格式之外，仍要理解正在與自己交流的個體。",
+      "findings": [
+        "記錄交流所需的時間與條件，避免急於替對方作答。",
+        "將表達形式與意圖分開理解。",
+        "資料維護中的可靠性，來自對細節與具體需求的持續關注。"
+      ],
+      "source": "https://prts.wiki/w/白面鸮"
+    },
+    {
+      "id": "X-025",
+      "title": "治療抵達之前",
+      "en": "CARE IN TRANSIT",
+      "department": "醫療協作組",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Silence",
+      "clearance": "REFERENCE AREA",
+      "abstract": "赫默提出的醫療無人機以提供治療為核心目的。它讓照護能夠抵達人員難以及時靠近的位置，也受到環境與設備條件的限制。本卷從治療如何被送達這一問題出發，討論醫療工具與臨床判斷之間的配合。",
+      "findings": [
+        "區分設備能夠抵達的位置與真正能夠完成的任務。",
+        "把現場條件、回應時間與後續照護連續記錄。",
+        "工具延伸醫生的能力，也需要醫生判斷何時不能依賴工具。"
+      ],
+      "source": "https://prts.wiki/w/赫默"
+    },
+    {
+      "id": "X-026",
+      "title": "溫室與故鄉",
+      "en": "GREENHOUSE & HOME",
+      "department": "生態科",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Muelsyse",
+      "clearance": "REFERENCE AREA",
+      "abstract": "繆爾賽思的精靈身份，讓環境研究與她自身的處境緊密相連。溫室既是研究場所，也承載著對適宜生活空間的追尋。本卷由此討論保存與改變之間的關係：能夠被維持的環境，怎樣才能成為真正可以生活的地方。",
+      "findings": [
+        "把環境需求與個人經驗同時納入觀察。",
+        "區分保存一個樣本與延續一種生活所需的條件。",
+        "研究可以解釋環境變化，卻不能代替當事人決定歸屬。"
+      ],
+      "source": "https://prts.wiki/w/缪尔赛思"
+    },
+    {
+      "id": "X-027",
+      "title": "冰原中的生命線",
+      "en": "LIFE ON THE ICEFIELD",
+      "department": "科考科",
+      "category": "生命科學",
+      "date": "跨期資料彙編",
+      "lead": "Magallan",
+      "clearance": "REFERENCE AREA",
+      "abstract": "麥哲倫的冰原探索不斷把遠方資料帶回研究機構。在人跡稀少的地方，標本、地貌與環境條件需要一起記錄。本卷關注如何在資訊有限的情況下保留現場細節，使後續研究仍能回到觀察發生的地點與情境。",
+      "findings": [
+        "將標本與取得它的環境綁定編目。",
+        "為無法重複的觀察保留影像、路線和描述。",
+        "對未知現象保持開放，同時明確證據能夠支持到哪裡。"
+      ],
+      "source": "https://prts.wiki/w/Magallan"
+    },
+    {
+      "id": "X-028",
+      "title": "鈣質化的應用",
+      "en": "CALCIFICATION STUDIES",
+      "department": "源石技藝資料組",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Saria",
+      "clearance": "REFERENCE AREA",
+      "abstract": "塞雷婭的技藝與鈣及其化合物有關，並與她的醫學知識相互配合。防護、支援與環境影響在這一能力中同時出現。本卷將其作為應用研究的案例，關注能力的目的如何決定同一技術被怎樣使用。",
+      "findings": [
+        "將能力表現與使用目的、對象和範圍聯繫起來。",
+        "比較防護與醫療支援對控制精度的不同要求。",
+        "避免僅以破壞力衡量一項源石技藝的價值。"
+      ],
+      "source": "https://prts.wiki/w/塞雷娅"
+    },
+    {
+      "id": "X-029",
+      "title": "源石製品的工序",
+      "en": "ORIGINIUM WORKFLOWS",
+      "department": "設備研發組",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Mayer",
+      "clearance": "REFERENCE AREA",
+      "abstract": "源石相關製品把能源應用帶入研究者的日常工作。梅爾的檔案提及她在加工中重視安全工序。本卷圍繞工作台上的秩序展開：材料如何進入、怎樣被加工、使用後又如何被處理，決定了研究能否長期持續。",
+      "findings": [
+        "把材料接收、加工與回收視為連續過程。",
+        "設備改裝時同步檢查原有保護條件是否仍然適用。",
+        "記錄實際操作中的困難，使工序能夠被下一位使用者理解。"
+      ],
+      "source": "https://prts.wiki/w/梅尔"
+    },
+    {
+      "id": "X-030",
+      "title": "裝備中的能量預算",
+      "en": "POWER WITHIN LIMITS",
+      "department": "工程科／能量科",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Engineering Section",
+      "clearance": "REFERENCE AREA",
+      "abstract": "工程設備的能力受到可用能源與持續運行條件的共同限制。萊茵生命的裝備研發因資源投入而擴展，也必須在實際環境中接受檢驗。本卷把能量預算作為研究主題，討論峰值能力與長期可用性之間的取捨。",
+      "findings": [
+        "分別記錄啟動、持續運行和待機時的需求。",
+        "為散熱、維護和故障處理保留資源餘量。",
+        "設備之間共享能源時，應說明優先順序與失效時的影響範圍。"
+      ],
+      "source": "https://prts.wiki/w/莱茵生命高级工程科成员"
+    },
+    {
+      "id": "X-031",
+      "title": "遠距傳輸鏈路",
+      "en": "DISTANT TRANSMISSION",
+      "department": "能量科",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Trimounts Project",
+      "clearance": "REFERENCE AREA",
+      "abstract": "《孤星》中的聚焦發生器與地面能量傳輸相聯繫。距離增加之後，發射端、接收端與協調工作共同決定系統表現。本卷關注鏈路的各個環節如何相互依賴，並將中斷、偏差與恢復列為同樣需要觀察的狀態。",
+      "findings": [
+        "把發送、接收與控制訊號放在同一時間順序中核對。",
+        "鏈路中斷時，區分設備問題與外部條件變化。",
+        "不能只用成功到達的結果評價整個傳輸過程。"
+      ],
+      "source": "https://prts.wiki/w/孤星2024"
+    },
+    {
+      "id": "X-032",
+      "title": "聚焦發生器",
+      "en": "FOCUS GENERATOR",
+      "department": "聯合項目組",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Kristen Wright",
+      "clearance": "REFERENCE AREA",
+      "abstract": "聚焦發生器是《孤星》中連接大型工程與高空計劃的重要設施。它將遠距離獲取的能量集中到特定用途，也把設施設計與項目意圖緊密結合。本卷從這一裝置出發，觀察公開目標與參與者所知資訊之間的距離。",
+      "findings": [
+        "將裝置功能與項目對外敘述分別編目。",
+        "追蹤關鍵環節由哪些人員掌握和操作。",
+        "討論單個設備時，同時保留它所屬的整體工程背景。"
+      ],
+      "source": "https://prts.wiki/w/孤星2024"
+    },
+    {
+      "id": "X-033",
+      "title": "弧光一號",
+      "en": "ARCLIGHT ONE",
+      "department": "能量科／聯合項目組",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Ferdinand / Kristen",
+      "clearance": "REFERENCE AREA",
+      "abstract": "弧光一號把能源設施、空中平台與哥倫比亞的多方力量聯繫在一起。它的技術規模使單一科屬無法獨立完成全部工作。本卷關注重大工程中的目標分歧：相同的設備與資源，可能被不同參與者賦予完全不同的期待。",
+      "findings": [
+        "比較研究、軍事與個人探索目標之間的重合與偏離。",
+        "關鍵決策應結合參與者當時掌握的資訊理解。",
+        "保留計劃名稱之下各項設施與行動之間的具體關係。"
+      ],
+      "source": "https://prts.wiki/w/孤星2024"
+    },
+    {
+      "id": "X-034",
+      "title": "共振裝置",
+      "en": "RESONANCE DEVICES",
+      "department": "源石技藝應用科",
+      "category": "能量研究",
+      "date": "跨期資料彙編",
+      "lead": "Dorothy Franks",
+      "clearance": "REFERENCE AREA",
+      "abstract": "多蘿西擅長源石技藝的應用，共振裝置是理解她研究方向的一條線索。她希望改善他人的處境，但善意並不能自動回答研究方法是否合適。本卷將技術表現與研究動機並列，保留兩者之間需要繼續追問的部分。",
+      "findings": [
+        "分別記錄裝置的可觀察效果與研究者對它的期待。",
+        "參與者的感受與選擇，不能被總體目標所覆蓋。",
+        "對未知機制保持明確標註，避免把願望寫成已經得到驗證的結果。"
+      ],
+      "source": "https://prts.wiki/w/多萝西"
+    },
+    {
+      "id": "X-035",
+      "title": "三五九號基地",
+      "en": "SITE 359",
+      "department": "項目沿革組",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Dorothy / Ferdinand",
+      "clearance": "REFERENCE AREA",
+      "abstract": "三五九號基地相關事件，是理解《綠野幻夢》與《孤星》聯繫的重要入口。實驗設施之內的研究，與拓荒者的處境和外部利益交織。本卷按參與者與項目關係整理線索，避免只從最終結果倒推每個人的動機。",
+      "findings": [
+        "對照研究者、受試者與資助方能夠獲取的資訊。",
+        "將基地中的實驗與場外的資源關係一併觀察。",
+        "一個項目結束之後，其技術與人員關係仍可能延續。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Lone_Trail"
+    },
+    {
+      "id": "X-036",
+      "title": "炎魔事件",
+      "en": "THE DIABOLIC INCIDENT",
+      "department": "歷史事件組",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Ifrit / Silence / Saria",
+      "clearance": "REFERENCE AREA",
+      "abstract": "炎魔事件改變了伊芙利特、赫默與塞雷婭之間的關係，也暴露出萊茵生命研究中的深刻問題。本卷以事件影響為中心，保留照護、誤解與責任這些線索；受影響者之後的生活，同樣屬於事件記錄的一部分。",
+      "findings": [
+        "將實驗階段的記錄與之後的照護經歷相互參照。",
+        "明確資料缺失之處，避免用單一解釋補齊所有空白。",
+        "事件的後果不僅體現為設施損壞，也體現為關係與生活的改變。"
+      ],
+      "source": "https://prts.wiki/w/Ifrit"
+    },
+    {
+      "id": "X-037",
+      "title": "孤星航跡",
+      "en": "LONE TRAIL",
+      "department": "高空研究資料組",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Kristen Wright",
+      "clearance": "REFERENCE AREA",
+      "abstract": "《孤星》將克麗斯騰的探索推向天空之外，也讓留在地面的人重新判斷自己與萊茵生命的關係。本卷以航跡為線索閱讀這一事件：每一次向前推進，都伴隨著某些聯繫的延續，也伴隨著無法撤回的告別。",
+      "findings": [
+        "把空中的行動與地面的應對按時間相互對照。",
+        "保留不同人物對同一時刻的理解。",
+        "探索的意義既在於抵達，也在於它改變了後來者能夠提出的問題。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Lone_Trail"
+    },
+    {
+      "id": "X-038",
+      "title": "觀測極限",
+      "en": "LIMITS OF OBSERVATION",
+      "department": "高空研究資料組",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Rhine Lab",
+      "clearance": "REFERENCE AREA",
+      "abstract": "關於天空的知識，長期受制於觀察者能夠到達的位置與能夠取得的證據。《孤星》的探索使這些限制成為可以被討論的問題。本卷不急於替未知命名，而關注一次新的觀察如何迫使舊有解釋重新接受檢驗。",
+      "findings": [
+        "區分直接觀察、推論與仍待驗證的假設。",
+        "當新的資料與既有解釋衝突時，同時保留雙方的依據。",
+        "記錄觀察工具與位置，說明結論受到哪些條件限制。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Lone_Trail"
+    },
+    {
+      "id": "X-039",
+      "title": "萬星園",
+      "en": "GALLERIA STELLARIA",
+      "department": "觀星設施資料組",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Kristen Wright",
+      "clearance": "REFERENCE AREA",
+      "abstract": "萬星園是克麗斯騰設計的觀星空間，中央的星象儀呈現出值得追問的星空線索。它既是一處設施，也顯露出設計者的個人追求。本卷關注空間如何承載研究者的想像，以及想像與可證實的觀察如何彼此接近。",
+      "findings": [
+        "分別記錄星象儀呈現的內容與觀測獲得的資料。",
+        "將設施佈置與設計者的研究目標交叉閱讀。",
+        "一個私人的觀星空間，也可能連接著遠超個人規模的計劃。"
+      ],
+      "source": "https://prts.wiki/w/孤星2024"
+    },
+    {
+      "id": "X-040",
+      "title": "靜滯所",
+      "en": "HALL OF STASIS",
+      "department": "遺存調查組",
+      "category": "特別項目",
+      "date": "跨期資料彙編",
+      "lead": "Investigation Team",
+      "clearance": "REFERENCE AREA",
+      "abstract": "靜滯所留下的設施與封閉裝置，讓調查者面對大量無法解釋的現象。資料的不完整本身構成了這個地點的重要特徵。本卷保留現場、遺存與尚未解決的問題，避免在證據不足時把未知寫成完整的歷史。",
+      "findings": [
+        "將現場觀察與對裝置用途的推測分別記錄。",
+        "無法開啟或解釋的對象仍應保留原始狀態描述。",
+        "後續資料可以補充舊記錄，但不應抹去最初的疑問。"
+      ],
+      "source": "https://arknights.wiki.gg/wiki/Lone_Trail/Investigation_Reports"
+    }
+  ]
+}
