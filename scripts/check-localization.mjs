@@ -132,6 +132,12 @@ for(const [k,term] of [
  ['ui_showfooter','頁尾'],
  ['ui_modelprecision','檢視器'],
 ])assert.ok(zhCht[k].includes(term),`zh-cht.${k} must include ${term}`);
+const workshopDescription=(await readFile('docs/WORKSHOP-DESCRIPTION.txt','utf8')).replace(/\r\n/g,'\n').replace(/\s+$/,'');
+const workshopBullets=workshopDescription.match(/^• .+$/gm) ?? [];
+assert.ok(workshopBullets.length>=1&&workshopBullets.length<=10,`docs/WORKSHOP-DESCRIPTION.txt must keep 1-10 update bullets, found ${workshopBullets.length}`);
+assert.ok(!/(?:https?:\/\/|www\.)[^\s]*github|github\.com\//i.test(workshopDescription),'docs/WORKSHOP-DESCRIPTION.txt must not include GitHub links');
+assert.ok(workshopDescription.includes('简体中文 / 繁體中文 / English'),'docs/WORKSHOP-DESCRIPTION.txt must announce three-language support');
+assert.equal(project.description,workshopDescription,'wallpaper/project.json description must stay synced with docs/WORKSHOP-DESCRIPTION.txt');
 console.log('40 trilingual records, matching navigation, Traditional Chinese & English exports, zh-HK UI dictionary and host labels passed.');
 if(process.argv.includes('--content-only')) process.exit(0);
 

@@ -15,6 +15,8 @@ if (!text.includes("【Rhine Lab · 莱茵生命交互桌面】"))
 
 const bullets = text.match(/^• .+$/gm) ?? [];
 const dates = text.match(/^\d{4}\.\d{2}\.\d{2}$/gm) ?? [];
+if (bullets.length === 0 || bullets.length > 10)
+  throw new Error(`${source} must keep 1-10 update bullets, found ${bullets.length}`);
 if (!text.includes("GitHub") || !text.includes("【Rhine Lab · Interactive Desktop】"))
   throw new Error(`${source} must include both languages and mention GitHub for details`);
 if (/(?:https?:\/\/|www\.)[^\s]*github|github\.com\//i.test(text))
