@@ -2,3 +2,13 @@
 html[lang="en-US"] #stage:not([data-layout="portrait"]) .wb-nav button { width: 140px; }
 html[lang="en-US"] .detail-content { overflow-wrap: break-word; }
 html[lang="en-US"] .metadata dd { overflow-wrap: anywhere; }
+
+html[lang="zh-HK"] {
+  font-family:
+    "MiSans TC", "MiSans", "PingFang HK", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+/* Authored English Graphics stay calibrated to base MiSans across all languages. */
+.brand {
+  font-family:
+    "MiSans", "Mi Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}

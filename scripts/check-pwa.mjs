@@ -1,10 +1,38 @@
 // Uses a disposable HTTP server to exercise real service-worker updates/failures.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href:'playwright');
+async function loadPlaywright() {
+  if (process.env.PLAYWRIGHT_MODULE) {
+    const mod = await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+    return mod.chromium ? mod : mod.default;
+  }
+  try {
+    const mod = await import('playwright');
+    return mod.chromium ? mod : mod.default;
+  } catch {
+    for (const candidate of ['.tools/playwright/node_modules/playwright/index.js', '../../.tools/playwright/node_modules/playwright/index.js']) {
+      if (existsSync(resolve(candidate))) {
+        const mod = await import(pathToFileURL(resolve(candidate)).href);
+        return mod.chromium ? mod : mod.default;
+      }
+    }
+    throw new Error('Playwright module not found. Set PLAYWRIGHT_MODULE or install playwright.');
+  }
+}
+async function launchBrowser(chromium) {
+  const args = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
+  if (process.env.REVIEW_CHANNEL) return chromium.launch({ channel: process.env.REVIEW_CHANNEL, headless: true, args });
+  try {
+    return await chromium.launch({ channel: 'chrome', headless: true, args });
+  } catch {
+    return chromium.launch({ channel: 'msedge', headless: true, args });
+  }
+}
+const { chromium } = await loadPlaywright();
 const metadata=JSON.parse(await readFile('dist/pwa-build.json','utf8'));
 let revision=1,fail=false;
 const root=resolve('dist');
@@ -18,7 +46,7 @@ const server=createServer(async(req,res)=>{try{
   res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'}).end(body);
 }catch{res.writeHead(404).end()}});
 await new Promise(resolve=>server.listen(5191,'127.0.0.1',resolve));
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});
+const browser=await launchBrowser(chromium);
 const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
 await context.addInitScript(()=>{if(!localStorage.getItem('rhine-settings'))localStorage.setItem('rhine-settings',JSON.stringify({reduced:true,sound:false,music:false}))});
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));

@@ -133,10 +133,41 @@ for (const name of modelNames) {
   const hash = createHash("sha256").update(read(`${FOLDER}/${matching[0]}`)).digest("hex").slice(0, 16);
   assert.equal(matching[0], `assets/${name}.${hash}.glb`, "Model URL matches packaged bytes");
 }
+const fontSource = JSON.parse(
+  await readFile("public/fonts/misans-webfont-4.3.1/source.json", "utf8"),
+);
+const tcFontEntries = fontSource.files.filter((entry) =>
+  /^tc-(light|regular|demibold|bold)\/\d+\.woff2$/.test(entry.path),
+);
+for (const label of ["light", "regular", "demibold", "bold"]) {
+  assert.ok(
+    tcFontEntries.some((entry) => entry.path.startsWith(`tc-${label}/`)),
+    `source.json is missing vendored MiSans TC tc-${label} shards`,
+  );
+  assert.ok(
+    byName.has(`${FOLDER}/fonts/misans-webfont-4.3.1/tc-${label}/upstream.css.txt`),
+    `MiSans TC tc-${label}/upstream.css.txt is missing from the archive`,
+  );
+}
+for (const entry of fontSource.files) {
+  const archiveFontPath = `${FOLDER}/fonts/misans-webfont-4.3.1/${entry.path}`;
+  const data = read(archiveFontPath);
+  assert.equal(
+    data.length,
+    entry.bytes,
+    `Font shard byte size mismatch for ${entry.path}`,
+  );
+  assert.equal(
+    createHash("sha256").update(data).digest("hex"),
+    entry.sha256,
+    `Font shard SHA-256 mismatch for ${entry.path}`,
+  );
+}
 const fontFiles = packaged.filter((name) => name.endsWith(".woff2"));
-assert.ok(
-  fontFiles.length > 500,
-  `Expected the MiSans subset files, found ${fontFiles.length}`,
+assert.equal(
+  fontFiles.length,
+  fontSource.files.length,
+  `Expected all ${fontSource.files.length} vendored font shards, found ${fontFiles.length}`,
 );
 const archiveTexts = packaged.filter((name) =>
   /^archives\/RHINE-LAB-X-\d{3}\.txt$/.test(name),
