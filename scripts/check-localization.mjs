@@ -5,9 +5,13 @@ import {resolve, extname} from 'node:path';
 import {createRequire} from 'node:module';
 import {loadContent, archiveText} from './archive-content.mjs';
 
-const zh=await loadContent(), en=await loadContent('en-US');
+const zh=await loadContent(), hk=await loadContent('zh-HK'), en=await loadContent('en-US');
 assert.deepEqual(en.records.map(r=>r.id),zh.records.map(r=>r.id));
 assert.deepEqual(en.records.map(r=>en.columns.indexOf(r.category)),zh.records.map(r=>zh.columns.indexOf(r.category)));
+assert.deepEqual(hk.categories,['機構檔案','工程研究','生命科學','能量研究','特別項目']);
+assert.deepEqual(hk.columns,['工程研究','生命科學','機構檔案','能量研究','特別項目']);
+assert.deepEqual(hk.records.map(r=>r.id),zh.records.map(r=>r.id));
+assert.deepEqual(hk.records.map(r=>hk.columns.indexOf(r.category)),zh.records.map(r=>zh.columns.indexOf(r.category)));
 for (const [i,r] of en.records.entries()) {
   assert.equal(r.en,zh.records[i].en,'Existing English headings stay unchanged');
   assert.equal(r.source,zh.records[i].source,'Keep the original reference');
@@ -15,6 +19,27 @@ for (const [i,r] of en.records.entries()) {
   for(const key of ['title','department','date','abstract', 'category', 'lead', 'clearance']) assert.ok(!/\p{Script=Han}/u.test(r[key]),`${r.id}.${key}`);
   assert.ok(r.findings.every(f=>!(/\p{Script=Han}/u.test(f))));
   assert.equal(await readFile(`public/archives/en/RHINE-LAB-${r.id}.txt`,'utf8'),archiveText(r,'en-US'));
+}
+const forbiddenHk=/[档项数据资讯滞严莱丽赛娅缪尔萝维鸮麦伦罗岛艺钙鲁龙腾万园这为与对时间经历过进还发现体构结组织统线续编汇范围护导测证计预设观实验记录态环关联连处达远闭开门阶际险随隐难离灵响顺须领题愿类显风驻齐“”]/u;
+for (const [i,r] of hk.records.entries()) {
+  assert.equal(r.en,zh.records[i].en,`${r.id}: Existing English headings stay unchanged`);
+  assert.equal(r.lead,zh.records[i].lead,`${r.id}: Keep original lead`);
+  assert.equal(r.clearance,zh.records[i].clearance,`${r.id}: Keep original clearance`);
+  assert.equal(r.source,zh.records[i].source,`${r.id}: Keep the original reference`);
+  assert.equal(r.findings.length,zh.records[i].findings.length,`${r.id}: Keep findings count`);
+  for(const key of ['title','department','category','date','abstract']) {
+    assert.ok(!forbiddenHk.test(r[key]),`${r.id}.${key} contains forbidden Simplified/quote chars: ${r[key]}`);
+    assert.ok(!/臺|專案|資料資料組/.test(r[key]),`${r.id}.${key} contains mechanical zh-TW phrase`);
+  }
+  r.findings.forEach((f,fi)=>{
+    assert.ok(!forbiddenHk.test(f),`${r.id}.findings[${fi}] contains forbidden Simplified/quote chars: ${f}`);
+    assert.ok(!/臺|專案|資料資料組/.test(f),`${r.id}.findings[${fi}] contains mechanical zh-TW phrase`);
+  });
+  assert.equal(await readFile(`public/archives/zh-hk/RHINE-LAB-${r.id}.txt`,'utf8'),archiveText(r,'zh-HK'));
+}
+const allHkText=hk.records.flatMap(r=>[r.title,r.department,r.category,r.date,r.abstract,...r.findings]).join('\n');
+for(const term of ['萊茵生命','克麗斯騰','塞雷婭','赫默','繆爾賽思','斐爾迪南','多蘿西','伊芙利特','白面鴞','梅爾','麥哲倫','羅德島','幹員','源石技藝','鈣質化','魯特拉工作室','咪波','龍騰式支援無人機','萬星園','靜滯所','特里蒙','哥倫比亞','梅蘭德基金會','《孤星》','《綠野幻夢》','三五九號基地','聚焦發生器','弧光一號','共振裝置','機構檔案','工程研究','生命科學','能量研究','特別項目','數據資料組','工作台','跨期資料彙編']){
+  assert.ok(allHkText.includes(term),`archives.zh-HK.json missing curated term: ${term}`);
 }
 const uiEn=JSON.parse(await readFile('content/ui.en.json','utf8'));
 const uiHk=JSON.parse(await readFile('content/ui.zh-HK.json','utf8'));
@@ -106,7 +131,7 @@ for(const [k,term] of [
  ['ui_showfooter','頁尾'],
  ['ui_modelprecision','檢視器'],
 ])assert.ok(zhCht[k].includes(term),`zh-cht.${k} must include ${term}`);
-console.log('40 bilingual records, matching navigation, English exports, zh-HK UI dictionary and host labels passed.');
+console.log('40 trilingual records, matching navigation, Traditional Chinese & English exports, zh-HK UI dictionary and host labels passed.');
 if(process.argv.includes('--content-only')) process.exit(0);
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -227,6 +252,9 @@ try{
  await push({language:'zh-HK'});
  assert.ok((await page.locator('.archive-hint').innerText()).includes('前後檔案'));
  assert.equal(await page.locator('[data-action="prev"]').getAttribute('aria-label'),'上一個檔案');
+ assert.equal(await page.locator('#archive-category').innerText(),'機構檔案');
+ assert.equal(await page.locator('#selected-title').innerText(),'萊茵生命');
+ assert.equal(await page.locator('#column-name').innerText(),'機構檔案');
  await push({language:'en-US'});
  await page.evaluate(()=>rhine.select(39));
  await page.locator('[data-action="open"]').first().click();
@@ -235,15 +263,20 @@ try{
  await page.locator('[data-action="bookmark"]').click();
  const sceneBefore=await page.evaluate(()=>({selected:rhine.stats().selected,canvas:document.querySelector('#three-scene canvas')?.dataset}));
  await page.evaluate(()=>window.checkCanvas=document.querySelector('#three-scene canvas'));
- await push({language:'zh-CN'});await push({language:'zh-HK'});
+ await push({language:'zh-CN'});
+ assert.ok((await page.locator('#detail-content').innerText()).includes('静滞所'));
+ assert.match(await page.locator('.export-button').getAttribute('href'),/archives\/RHINE-LAB-X-040\.txt$/);
+ await push({language:'zh-HK'});
  assert.equal(await page.evaluate(()=>rhine.stats().selected),sceneBefore.selected);
  assert.ok(await page.evaluate(()=>window.checkCanvas===document.querySelector('#three-scene canvas')));
  assert.equal(await page.locator('[data-tab="notes"]').getAttribute('aria-selected'),'true');
  assert.equal(await page.locator('[data-action="bookmark"]').getAttribute('aria-pressed'),'true');
+ assert.match(await page.locator('.export-button').getAttribute('href'),/archives\/zh-hk\/RHINE-LAB-X-040\.txt$/);
  const detailHk=await page.locator('#detail-content').innerText();
- for(const label of ['DEPARTMENT / 科室','COLLECTION / 編目範圍','RELATED / 相關人物','STATUS / 狀態','RESEARCH NOTES / 研究記錄','設定參考 ↗','已收藏'])assert.ok(detailHk.includes(label),`Detail zh-HK missing ${label}`);
+ for(const label of ['靜滯所','特別項目','遺存調查組','跨期資料彙編','將現場觀察與對裝置用途的推測分別記錄。','DEPARTMENT / 科室','COLLECTION / 編目範圍','RELATED / 相關人物','STATUS / 狀態','RESEARCH NOTES / 研究記錄','設定參考 ↗','已收藏'])assert.ok(detailHk.includes(label),`Detail zh-HK missing ${label}`);
  await page.locator('[data-tab="overview"]').click();
- assert.ok((await page.locator('#tab-panel').innerText()).includes('ABSTRACT / 摘要'));
+ const overviewHk=await page.locator('#tab-panel').innerText();
+ assert.ok(overviewHk.includes('ABSTRACT / 摘要')&&overviewHk.includes('靜滯所留下的設施與封閉裝置'));
  await page.locator('[data-tab="history"]').click();
  assert.ok((await page.locator('#tab-panel').innerText()).includes('ACCESS LOG / 本次訪問'));
  await page.locator('[data-tab="notes"]').click();
@@ -259,7 +292,10 @@ try{
  await page.waitForFunction(()=>document.querySelector('.viewer-loading').hidden);
  await page.locator('[data-viewer="explode"]').click();
  await page.evaluate(()=>window.checkViewer=document.querySelector('.viewer-canvas canvas'));
- await push({language:'zh-CN'});await push({language:'zh-HK'});
+ await push({language:'zh-CN'});
+ assert.equal(await page.locator('#viewer-title').innerText(),'静滞所');
+ await push({language:'zh-HK'});
+ assert.equal(await page.locator('#viewer-title').innerText(),'靜滯所');
  assert.equal(await page.locator('.model-viewer').getAttribute('data-exploded'),'true');
  assert.ok(await page.evaluate(()=>window.checkViewer===document.querySelector('.viewer-canvas canvas')));
  const viewerHk=await page.locator('.model-viewer').innerText();
@@ -276,21 +312,32 @@ try{
  await page.locator('[data-action="search"]').click();
  assert.equal(await page.locator('.terminal-modal').getAttribute('aria-label'),'檔案檢索');
  assert.equal(await page.locator('.terminal-modal h2 small').innerText(),'內部檔案檢索');
+ assert.deepEqual(await page.locator('.category-filters button').allInnerTexts(),['全部檔案','機構檔案','工程研究','生命科學','能量研究','特別項目']);
  assert.equal(await page.locator('.category-filters button.active').innerText(),'全部檔案');
  assert.equal(await page.locator('.result-row').count(),40,'zh-HK All archives filter shows all 40 records');
- await page.locator('.category-filters button').nth(2).click();
+ await page.locator('#archive-search').fill('靜滯所');
+ assert.equal(await page.locator('.result-row').count(),1);
+ assert.ok((await page.locator('.result-row').innerText()).includes('遺存調查組'));
+ await page.locator('#archive-search').fill('');
+ await page.locator('.category-filters button').nth(5).click();
+ assert.equal(await page.locator('.category-filters button.active').innerText(),'特別項目');
  await page.locator('#archive-search').fill('X-');
  const count=await page.locator('.result-row').count();
+ assert.equal(count,8);
  await push({language:'zh-CN'});
  assert.equal(await page.locator('#archive-search').inputValue(),'X-');
+ assert.equal(await page.locator('.category-filters button.active').innerText(),'特别项目');
  assert.equal(await page.locator('.result-row').count(),count);
+ assert.ok((await page.locator('.result-row').last().innerText()).includes('静滞所'));
  await push({language:'zh-HK'});
  assert.equal(await page.locator('#archive-search').inputValue(),'X-');
+ assert.equal(await page.locator('.category-filters button.active').innerText(),'特別項目');
  assert.equal(await page.locator('.result-row').count(),count);
+ assert.ok((await page.locator('.result-row').last().innerText()).includes('靜滯所'));
  await push({language:'en-US'});
  assert.equal(await page.locator('#archive-search').inputValue(),'X-');
  assert.equal(await page.locator('.result-row').count(),count);
- assert.equal(await page.locator('.category-filters button.active').innerText(),'Engineering');
+ assert.equal(await page.locator('.category-filters button.active').innerText(),'Special projects');
  assert.ok(!/\p{Script=Han}/u.test(await page.locator('.terminal-modal').innerText()));
  await page.screenshot({path:`${out}/search-en.png`});
  await page.locator('[data-action="close-modal"]').click();
@@ -322,7 +369,7 @@ try{
  assert.equal(await errorPage.locator('.startup-error-detail').innerText(),rawDetail);
  await errorPage.close();
  assert.deepEqual(errors,[]);
- const result={passed:true,browser:await browser.version(),checks:['host language on startup/reload','settings removed and stale actions ignored','all 40 English exports','canonical navigation','3-way live language switching (zh-CN/zh-HK/en-US)','user tasks/media unchanged','timer deadline and tasks preserved','detail headers/tab/bookmark/model canvas preserved','viewer ASSEMBLY/model/explosion preserved','search/filter preserved in zh-HK and en-US','workspace 1920/2560/390 layouts in zh-HK and en-US','dark HUD','relay switching','startup error localization'],errors};
+ const result={passed:true,browser:await browser.version(),checks:['host language on startup/reload','settings removed and stale actions ignored','all 40 Traditional Chinese and English exports','canonical navigation','3-way live language switching (zh-CN/zh-HK/en-US)','user tasks/media unchanged','timer deadline and tasks preserved','detail headers/tab/bookmark/model canvas preserved','viewer ASSEMBLY/model/explosion preserved','search/filter preserved in zh-HK and en-US','workspace 1920/2560/390 layouts in zh-HK and en-US','dark HUD','relay switching','startup error localization'],errors};
  await writeFile(`${out}/results.json`,JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
 }finally{await browser?.close();server.close();}

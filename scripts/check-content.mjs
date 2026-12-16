@@ -9,21 +9,49 @@ import {
 import { escapeHtml } from "../src/html.ts";
 
 const content = await loadContent();
-test("all forty downloads match the shared content, including the UTF-8 BOM", async () => {
-  for (const record of content.records) {
-    assert.equal(
-      (
-        await readFile(
-          new URL(
-            `../public/archives/RHINE-LAB-${record.id}.txt`,
-            import.meta.url,
-          ),
-          "utf8",
-        )
-      ).replace(/\r\n/g, "\n"),
-      archiveText(record),
-    );
+const english = await loadContent("en-US");
+const traditional = await loadContent("zh-HK");
+
+async function assertDownloadsMatch(dataset, language, subdir) {
+  for (const record of dataset.records) {
+    const formatted = archiveText(record, language);
+    const text = (
+      await readFile(
+        new URL(
+          `../public/archives/${subdir}RHINE-LAB-${record.id}.txt`,
+          import.meta.url,
+        ),
+        "utf8",
+      )
+    ).replace(/\r\n/g, "\n");
+    assert.ok(text.startsWith("\uFEFF"), `${record.id} missing UTF-8 BOM`);
+    assert.equal(text, formatted);
   }
+}
+
+test("all forty downloads match the shared content, including the UTF-8 BOM", async () => {
+  await assertDownloadsMatch(content, "zh-CN", "");
+});
+test("all forty English downloads match the shared content, including the UTF-8 BOM", async () => {
+  await assertDownloadsMatch(english, "en-US", "en/");
+});
+test("all forty Traditional Chinese downloads match the shared content, including the UTF-8 BOM", async () => {
+  for (const record of traditional.records) {
+    const formatted = archiveText(record, "zh-HK");
+    for (const heading of [
+      "\uFEFFRHINE LAB · INTERNAL DATABASE",
+      `科室：${record.department}`,
+      `編目範圍：${record.date}`,
+      `相關人物：${record.lead}`,
+      `訪問範圍：${record.clearance}`,
+      "\n研究記錄\n",
+      `設定參考：${record.source}`,
+      "本文為基於公開設定的檔案式改寫，非遊戲原文。",
+    ]) {
+      assert.ok(formatted.includes(heading), `${record.id} missing heading ${heading}`);
+    }
+  }
+  await assertDownloadsMatch(traditional, "zh-HK", "zh-hk/");
 });
 
 const invalidCases = [
@@ -119,11 +147,25 @@ const invalidCases = [
     /不能重复/,
   ],
   [
-    "reserved category",
+    "reserved category (zh-CN)",
     (c) => {
       c.categories[0] = "全部档案";
     },
     /全部档案/,
+  ],
+  [
+    "reserved category (zh-HK)",
+    (c) => {
+      c.categories[0] = "全部檔案";
+    },
+    /全部檔案/,
+  ],
+  [
+    "reserved category (en-US)",
+    (c) => {
+      c.categories[0] = "All archives";
+    },
+    /All archives/,
   ],
   [
     "mismatched columns",
