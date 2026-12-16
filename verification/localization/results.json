@@ -1,19 +1,22 @@
 {
   "passed": true,
-  "browser": "153.0.4234.32",
+  "browser": "159.0.4402.55",
   "checks": [
     "host language on startup/reload",
     "settings removed and stale actions ignored",
-    "all 40 English exports",
+    "all 40 Traditional Chinese and English exports",
     "canonical navigation",
+    "3-way live language switching (zh-CN/zh-HK/en-US)",
     "user tasks/media unchanged",
     "timer deadline and tasks preserved",
-    "detail tab/bookmark/model canvas preserved",
-    "viewer model/explosion preserved",
-    "search/filter preserved",
-    "workspace 1920/2560/390 layouts",
+    "detail headers/tab/bookmark/model canvas preserved",
+    "viewer ASSEMBLY/model/explosion preserved",
+    "search/filter preserved in zh-HK and en-US",
+    "workspace 1920/2560/390 layouts in zh-HK and en-US",
     "dark HUD",
-    "relay switching"
+    "relay switching",
+    "startup error localization",
+    "MiSans TC typography activation and MiSans brand invariance"
   ],
   "errors": []
 }

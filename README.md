@@ -2,20 +2,22 @@
 
 **Wallpaper Engine 交互壁纸的独立源码仓库。**
 
-支持中英文：在 WE 壁纸属性顶部选择「语言 / Language」。壁纸内设置已移除，所有长期配置统一在 WE 属性调整；右下角保留重播。原英文开场与图形文字不变。[中英文使用与维护说明](docs/LOCALIZATION.md)
+支持简体中文 / 繁體中文 / English：在 WE 壁纸属性顶部选择「语言 / Language」（默认简体中文）。壁纸内设置已移除，所有长期配置统一在 WE 属性调整；右下角保留重播。原英文开场与图形文字不变。[多语言使用与维护说明](docs/LOCALIZATION.md)
 
-**English:** Choose **Language / 语言 → English** in this wallpaper’s Wallpaper Engine properties. Configure the wallpaper there; it no longer has an internal settings dialog. Includes English workspace tools, hints and all 40 archives. [English instructions](docs/LOCALIZATION.md#english)
+**繁體中文：** 在 Wallpaper Engine 桌布屬性頂部選擇「**語言 / Language → 繁體中文**」即可切換至香港繁體介面、《明日方舟》官方繁體譯名 40 份檔案、TXT 匯出與本地 `MiSans TC` 字體；所有長期設定請於 WE 屬性面板調整（原英文開場與品牌圖形維持不變）。[繁體中文使用說明](docs/LOCALIZATION.md#繁體中文)
+
+**English:** Choose **Language / 语言 → 简体中文 / 繁體中文 / English** in this wallpaper’s Wallpaper Engine properties. Configure the wallpaper there; it no longer has an internal settings dialog. Includes workspace tools, hints, and all 40 archives in Simplified Chinese, Traditional Chinese (`zh-HK` with `MiSans TC`), and English. [English instructions](docs/LOCALIZATION.md#english)
 
 [创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3799142774) · [GitHub 构建包](docs/GITHUB-RELEASE.md) · [壁纸开发说明](docs/WALLPAPER-ENGINE.md) · [原网页项目](https://github.com/LBEILC/RhineLabUI)
 
-## 最近更新 · 2026.09.25
+## 最近更新 · 2026.12.17
 
-- 页脚新增模式切换与「完整工作台」按钮，可按需全部打开，再恢复 WE 自定义显示；独立「页脚」分组控制信息、时间及两个按钮。
-- 左侧时钟／事项、右侧功能面板、底部导航支持分别调整位置；部分功能关闭后，导航和面板编号保持连续一致。
-- WE **「声音」→「按钮点击音效」／「专注结束提示音」**可分别开关，默认开启，即时生效，同时遵循总音效开关与音量。重新开启提示不会补响已结束的计时。
-- 三种音乐律动的幅度上限提高至 300%，默认保持 100%。
+- **三语本地化（简体中文 / 繁體中文 / English）**：WE 属性顶部「语言 / Language」新增 **繁體中文（`zh-HK`）**，即时切换工作台、档案展示、360° 查看器、检索、波纹接力小游戏与启动错误提示，同时保留当前计时、事项、收藏、滚动位置与三维画面。
+- **WE 属性面板繁体支持（`zh-cht`）**：补齐全部属性与下拉选项的香港繁体翻译；12 组折叠分组标题继续保留简洁双语字面文本，避免换行与实体转义。
+- **40 份繁体中文档案与导出**：结合香港软件用语与《明日方舟》官方繁体译名编写全部 40 份档案，并在 `public/archives/zh-hk/` 生成 40 份 UTF-8 BOM 纯文本导出。
+- **MiSans TC 字体与精确排印**：`zh-HK` 模式自动启用随包分发的 `MiSans TC` 分片（300/400/600/700），开场及品牌标志维持已校准的 `MiSans` 度量；独立网页版（`zh-CN`）PWA 离线缓存排除 `tc-*` 分片与非默认语言导出目录。
 
-[完整更新日志](docs/CHANGELOG.md) · [本次功能记录](docs/FEATURE-REQUESTS-2026-09-25.md) · [使用说明](docs/WALLPAPER-ENGINE.md)
+[完整更新日志](docs/CHANGELOG.md) · [多语言说明](docs/LOCALIZATION.md) · [使用说明](docs/WALLPAPER-ENGINE.md)
 
 本项目从 RhineLabUI 的 `codex/wallpaper-engine` 分支迁移，保留完整提交历史。壁纸后续开发在本仓库的 `main` 分支进行；下方在线体验为原项目的网页版本。
 
@@ -235,10 +237,10 @@ npm run preview
 | [`src/decryption.ts`](src/decryption.ts)、[`src/document-decryption.ts`](src/document-decryption.ts) | 模型解密轨迹与正文同步揭示 |
 | [`src/audio.ts`](src/audio.ts)、[`public/audio/`](public/audio/) | 交互音效、三轨配乐与音源记录 |
 | [`src/render-quality.ts`](src/render-quality.ts)、[`src/quality-renderer.ts`](src/quality-renderer.ts) | 画质预设与渲染管线 |
-| [`content/archives.json`](content/archives.json) | 页面与下载共用的五类、40 份档案数据 |
+| [`content/archives.json`](content/archives.json)、[`archives.zh-HK.json`](content/archives.zh-HK.json)、[`archives.en.json`](content/archives.en.json) | 页面与下载共用的五类、各 40 份简中／繁中／英文档案数据 |
 | [`src/data.ts`](src/data.ts) | 档案类型与阵列位置映射 |
 | [`public/assets/`](public/assets/) | 运行所需的 GLB 模型 |
-| [`public/archives/`](public/archives/) | 导出的档案文本；启动和构建前自动生成 |
+| [`public/archives/`](public/archives/) | 导出的三语档案文本（含 `zh-hk/` 与 `en/`）；启动和构建前自动生成 |
 | [`art/`](art/) | Blender 源文件、建模与审阅脚本 |
 | [`scripts/`](scripts/) | 档案导出与行为检查 |
 | [`reference/`](reference/)、[`verification/`](verification/) | 开发对照工具与分阶段验证记录 |
@@ -249,7 +251,7 @@ npm run preview
 
 ### 修改与复核
 
-修改档案内容从 [`content/archives.json`](content/archives.json) 入手，字段与操作步骤见 [档案修改说明](content/README.md)。`npm run dev` 与 `npm run build` 会先校验数据，再更新 `public/archives/` 中的文本导出；开发过程中修改数据后，可执行 `npm run export:archives` 同步下载文件。`npm run check:content` 检查数据规则与导出一致性。
+修改档案内容从 [`content/archives.json`](content/archives.json)、[`content/archives.zh-HK.json`](content/archives.zh-HK.json) 与 [`content/archives.en.json`](content/archives.en.json) 入手，字段与操作步骤见 [档案修改说明](content/README.md)。`npm run dev` 与 `npm run build` 会先校验三语数据，再更新 `public/archives/`（含 `zh-hk/` 与 `en/`）中的文本导出；开发过程中修改数据后，可执行 `npm run export:archives` 同步下载文件。`npm run check:content` 检查数据规则与导出一致性。
 
 ```sh
 node scripts/check-motion.mjs
