@@ -1,12 +1,18 @@
 // Runs the installed WE translation service and exact property templates in Edge.
 // WE's application files are read-only and never copied into the release.
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {runInNewContext} from 'node:vm';
 import {resolve} from 'node:path';
 const install=process.env.WALLPAPER_ENGINE_DIR || 'D:/Game/Steam/steamapps/common/wallpaper_engine';
 const ui=resolve(install,'ui/dist');
+if(!existsSync(`${ui}/scripts/scripts.js`)){
+ console.log(`Skipping WE property-label check: Wallpaper Engine UI not found at ${install}`);
+ process.exit(0);
+}
+const out=process.env.LOCALIZATION_OUT || 'verification/localization';
 const scripts=await readFile(`${ui}/scripts/scripts.js`,'utf8');
 const between=(start,end)=>{
  const a=scripts.indexOf(start),b=scripts.indexOf(end,a);
@@ -30,9 +36,9 @@ const project=JSON.parse(await readFile('wallpaper/project.json','utf8'));
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const browser=await chromium.launch({channel:'msedge',headless:true});
 const results=[];
-await mkdir('verification/localization',{recursive:true});
+await mkdir(out,{recursive:true});
 try {
- for(const language of ['zh-chs','en-us']) {
+ for(const language of ['zh-chs','zh-cht','en-us']) {
   const page=await browser.newPage({viewport:{width:400,height:1100}});
   await page.addScriptTag({path:`${ui}/scripts/vendor.js`});
   await page.evaluate(()=>angular.module('wallpaperbrowserApp',['ngSanitize','pascalprecht.translate']));
@@ -73,10 +79,10 @@ try {
   const icons=(await readFile(`${ui}/bower_components/font-awesome/webfonts/fa-solid-900.woff2`)).toString('base64');
   await page.addStyleTag({content:`@font-face{font-family:WEProbeIcons;src:url(data:font/woff2;base64,${icons})}.fas{font-family:WEProbeIcons!important}`});
   await page.addStyleTag({content:'body{margin:0;padding:20px;background:#222;color:#eee}#regression,#labels{display:none}main{width:340px}'});
-  await page.screenshot({path:`verification/localization/host-groups-${language}.png`});
+  await page.screenshot({path:`${out}/host-groups-${language}.png`});
   results.push({language,checkedLabels:prepared.length,originalBugReproduced:true,passed:true});
   await page.close();
  }
- await writeFile('verification/localization/property-labels.json',JSON.stringify({browser:browser.version(),method:'Installed WE service, group/label/dropdown templates in Edge',results},null,2)+'\n');
+ await writeFile(`${out}/property-labels.json`,JSON.stringify({browser:browser.version(),method:'Installed WE service, group/label/dropdown templates in Edge',results},null,2)+'\n');
  console.log(JSON.stringify(results));
 }finally{await browser.close();}
