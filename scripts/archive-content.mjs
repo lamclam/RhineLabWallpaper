@@ -13,6 +13,12 @@ const requiredFields = [
   "source",
 ];
 const isText = (value) => typeof value === "string" && value.trim().length > 0;
+const reservedCategories = new Set(["全部档案", "全部檔案", "All archives"]);
+const contentFiles = {
+  "zh-CN": "../content/archives.json",
+  "zh-HK": "../content/archives.zh-HK.json",
+  "en-US": "../content/archives.en.json",
+};
 
 export function validateContent(content) {
   const errors = [];
@@ -23,8 +29,11 @@ export function validateContent(content) {
     const names = content[key];
     if (!Array.isArray(names) || names.length !== 5 || !names.every(isText)) {
       errors.push(`${key}：必须包含五个非空分类名称`);
-    } else if (new Set(names).size !== 5 || names.includes("全部档案")) {
-      errors.push(`${key}：分类名称不能重复，也不能使用“全部档案”`);
+    } else if (
+      new Set(names).size !== 5 ||
+      names.some((name) => reservedCategories.has(name))
+    ) {
+      errors.push(`${key}：分类名称不能重复，也不能使用“全部档案” / “全部檔案” / “All archives”`);
     }
   }
   const categories = Array.isArray(content.categories)
@@ -81,17 +90,14 @@ export function validateContent(content) {
 }
 
 export async function loadContent(language = "zh-CN") {
+  const file = contentFiles[language] ?? contentFiles["zh-CN"];
   return validateContent(
-    JSON.parse(
-      await fs.readFile(
-        new URL(language === "en-US" ? "../content/archives.en.json" : "../content/archives.json", import.meta.url),
-        "utf8",
-      ),
-    ),
+    JSON.parse(await fs.readFile(new URL(file, import.meta.url), "utf8")),
   );
 }
 
 export function archiveText(r, language = "zh-CN") {
   if (language === "en-US") return `\uFEFFRHINE LAB · INTERNAL DATABASE\nFILE ${r.id} / ${r.title}\n${r.en}\n\nDepartment: ${r.department}\nCollection: ${r.date}\nRelated: ${r.lead}\nAccess: ${r.clearance}\n\n${r.abstract}\n\nResearch notes\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n\nLore reference: ${r.source}\nThis is an archive-style adaptation based on public lore, not original game text.\n`;
+  if (language === "zh-HK") return `\uFEFFRHINE LAB · INTERNAL DATABASE\nFILE ${r.id} / ${r.title}\n${r.en}\n\n科室：${r.department}\n編目範圍：${r.date}\n相關人物：${r.lead}\n訪問範圍：${r.clearance}\n\n${r.abstract}\n\n研究記錄\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n\n設定參考：${r.source}\n本文為基於公開設定的檔案式改寫，非遊戲原文。\n`;
   return `\uFEFFRHINE LAB · INTERNAL DATABASE\nFILE ${r.id} / ${r.title}\n${r.en}\n\n科室：${r.department}\n编目范围：${r.date}\n相关人物：${r.lead}\n访问范围：${r.clearance}\n\n${r.abstract}\n\n研究记录\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n\n设定参考：${r.source}\n本文为基于公开设定的档案式改写，非游戏原文。\n`;
 }

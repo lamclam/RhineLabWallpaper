@@ -2,22 +2,21 @@ import fs from "node:fs/promises";
 import { loadContent, archiveText } from "./archive-content.mjs";
 
 // Validate the entire input before writing any downloads.
-const { records } = await loadContent();
-const english = await loadContent("en-US");
+const targets = [
+  { language: "zh-CN", subdir: "", label: "downloadable archive records", data: await loadContent() },
+  { language: "zh-HK", subdir: "zh-hk/", label: "Traditional Chinese archive downloads", data: await loadContent("zh-HK") },
+  { language: "en-US", subdir: "en/", label: "English archive downloads", data: await loadContent("en-US") },
+];
 const output = new URL("../public/archives/", import.meta.url);
-await fs.mkdir(output, { recursive: true });
-for (const record of records) {
-  await fs.writeFile(
-    new URL(`RHINE-LAB-${record.id}.txt`, output),
-    archiveText(record),
-    "utf8",
-  );
+for (const { language, subdir, label, data } of targets) {
+  const dir = subdir ? new URL(subdir, output) : output;
+  await fs.mkdir(dir, { recursive: true });
+  for (const record of data.records) {
+    await fs.writeFile(
+      new URL(`RHINE-LAB-${record.id}.txt`, dir),
+      archiveText(record, language),
+      "utf8",
+    );
+  }
+  console.log(`Prepared ${data.records.length} ${label}.`);
 }
-console.log(`Prepared ${records.length} downloadable archive records.`);
-
-const englishOutput = new URL("en/", output);
-await fs.mkdir(englishOutput, { recursive: true });
-for (const record of english.records) {
-  await fs.writeFile(new URL(`RHINE-LAB-${record.id}.txt`, englishOutput), archiveText(record, "en-US"), "utf8");
-}
-console.log(`Prepared ${english.records.length} English archive downloads.`);
