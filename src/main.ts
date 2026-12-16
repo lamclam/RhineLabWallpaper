@@ -1176,6 +1176,12 @@ async function start() {
         document.fonts.load("400 20px MiSans", "身份信息确认请求已接收开始处理权限验证通过欢迎访问莱茵生命内部资料档案编号保密级别商业区选择档案：0123456789 JOYCE MOORE"),
         document.fonts.load("600 20px MiSans", "SYNTHESIZE INFORMATION ANALYSIS OS"),
         document.fonts.load("700 20px MiSans", "RHINE LAB WELCOME TO INTERNAL DATABASE"),
+        ...(language() === "zh-HK"
+          ? [
+              document.fonts.load('300 20px "MiSans TC"', "0123456789"),
+              document.fonts.load('400 20px "MiSans TC"', `機構檔案萊茵生命選擇檔案：0123456789 ${sessionName()}`),
+            ]
+          : []),
       ])),
     ]);
     phase = "interface";

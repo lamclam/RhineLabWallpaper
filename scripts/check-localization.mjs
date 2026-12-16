@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {resolve, extname} from 'node:path';
+import {existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {loadContent, archiveText} from './archive-content.mjs';
 
@@ -109,7 +110,11 @@ for(const [k,term] of [
 console.log('40 bilingual records, matching navigation, English exports, zh-HK UI dictionary and host labels passed.');
 if(process.argv.includes('--content-only')) process.exit(0);
 
-const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
+const require=createRequire(import.meta.url);
+const playwrightPath=process.env.PLAYWRIGHT_MODULE
+ ?resolve(process.env.PLAYWRIGHT_MODULE)
+ :['.tools/playwright/node_modules/playwright/index.js','../../.tools/playwright/node_modules/playwright/index.js'].map(p=>resolve(p)).find(p=>existsSync(p))||'playwright';
+const {chromium}=require(playwrightPath);
 const root=resolve('release/wallpaper'), out=process.env.LOCALIZATION_OUT || 'verification/localization';
 await mkdir(out,{recursive:true});
 const defaults={language:'en-US',boot:false,load3donstartup:false,desktopmode:'workbench',sound:false,music:false,reduced:true,renderquality:'performance',task1:'今日事项',eventname:'My event',eventdate:'2028-01-01'};
@@ -125,7 +130,9 @@ const server=createServer(async(req,res)=>{
   if(path==='/index.html'){
    const bootProps=url.searchParams.get('errorProbe')==='1'
     ?{...properties,language:{value:url.searchParams.get('lang')||'zh-HK'},load3donstartup:{value:true}}
-    :properties;
+    :url.searchParams.get('bootProbe')==='1'
+     ?{...properties,boot:{value:true},reduced:{value:false},load3donstartup:{value:false},language:{value:url.searchParams.get('lang')||'zh-HK'},sessionname:{value:url.searchParams.get('name')||'博士'}}
+     :properties;
    data=Buffer.from(data.toString().replace('</head>',`<script>wallpaperPropertyListener.applyUserProperties(${JSON.stringify(bootProps)})</script></head>`));
   }
   res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.woff2':'font/woff2'})[extname(target)]||'application/octet-stream');res.end(data);
@@ -154,8 +161,21 @@ try{
   }
   await page.setViewportSize({width:1920,height:1080});
  };
+ const fontRequests=p=>p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('.woff2')).map(e=>new URL(e.name).pathname));
+ const firstFonts=(p,selectors)=>p.evaluate(selectors=>selectors.map(selector=>{
+  const el=document.querySelector(selector);
+  return {selector,text:el?.textContent?.trim(),first:el?getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/^["']|["']$/g,''):null};
+ }),selectors);
+ const brandMetrics=p=>p.evaluate(()=>['.brand h1','.brand > div','.brand p'].map(selector=>{
+  const el=document.querySelector(selector),r=document.createRange();r.selectNodeContents(el);
+  const phrase=selector==='.brand h1'?el.querySelector('.boot-phrase'):null;
+  return {selector,width:r.getBoundingClientRect().width,graphicWidth:phrase?phrase.getBoundingClientRect().width:r.getBoundingClientRect().width,first:getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/^["']|["']$/g,'')};
+ }));
  await page.goto(origin);await ready();
+ await page.evaluate(()=>document.fonts.ready);
+ assert.ok((await fontRequests(page)).every(u=>!u.includes('/tc-')),'en-US must not fetch tc-* font shards');
  const brandBaseline=await page.locator('.brand').innerText();
+ const brandEn=await brandMetrics(page);
  assert.equal(await page.locator('html').getAttribute('lang'),'en-US');
  assert.equal(await page.locator('.settings-button,[data-action="settings"]').count(),0);
  assert.equal(await page.locator('.wb-heading h2').innerText(),"Today's tasks");
@@ -166,9 +186,26 @@ try{
  await page.locator('[data-wb-timer="toggle"]').click();
  const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('rhine-workbench-v1')));
  await push({language:'zh-CN'});
+ await page.evaluate(()=>document.fonts.ready);
+ assert.ok((await fontRequests(page)).every(u=>!u.includes('/tc-')),'zh-CN must not fetch tc-* font shards');
+ const brandCn=await brandMetrics(page);
  assert.equal(await page.locator('.wb-heading h2').innerText(),'今日事项');
  assert.equal(await page.locator('.wb-title').innerText(),'专注计时');
- await push({language:'zh-HK'});
+ await push({language:'zh-HK',sessionname:'博士'});
+ await page.evaluate(()=>document.fonts.ready);
+ assert.ok((await fontRequests(page)).some(u=>u.includes('/tc-')),'zh-HK must load MiSans TC tc-* font shards');
+ const brandHk=await brandMetrics(page);
+ for(const [lang,metrics] of [['en-US',brandEn],['zh-CN',brandCn],['zh-HK',brandHk]]){
+  for(const item of metrics) assert.equal(item.first,'MiSans',`${lang} ${item.selector} must keep base MiSans`);
+ }
+ for(let i=0;i<3;i++){
+  assert.ok(Math.abs(brandHk[i].width-brandCn[i].width)<0.1,`Brand ${brandHk[i].selector} width shifted between zh-CN (${brandCn[i].width}) and zh-HK (${brandHk[i].width})`);
+  assert.ok(Math.abs(brandEn[i].width-brandCn[i].width)<0.1,`Brand ${brandEn[i].selector} width shifted between zh-CN (${brandCn[i].width}) and en-US (${brandEn[i].width})`);
+  assert.ok(Math.abs(brandHk[i].graphicWidth-brandCn[i].graphicWidth)<0.1,`Brand ${brandHk[i].selector} graphic width shifted between zh-CN and zh-HK`);
+ }
+ for(const item of await firstFonts(page,['.wb-heading h2','.wb-title','.wb-date-weekday','[data-wb-timer="toggle"]','.system-nav button','#session-name .wb-name-live'])){
+  assert.equal(item.first,'MiSans TC',`zh-HK ${item.selector} must compute MiSans TC first`);
+ }
  assert.equal(await page.locator('html').getAttribute('lang'),'zh-HK');
  assert.equal(await page.locator('.wb-heading h2').innerText(),'今日事項');
  assert.equal(await page.locator('.wb-title').innerText(),'專注計時');
@@ -227,7 +264,7 @@ try{
  await push({language:'zh-HK'});
  assert.ok((await page.locator('.archive-hint').innerText()).includes('前後檔案'));
  assert.equal(await page.locator('[data-action="prev"]').getAttribute('aria-label'),'上一個檔案');
- await push({language:'en-US'});
+ await push({language:'en-US',sessionname:'博士'});
  await page.evaluate(()=>rhine.select(39));
  await page.locator('[data-action="open"]').first().click();
  await page.waitForFunction(()=>rhine.stats().mode==='detail');
@@ -236,16 +273,20 @@ try{
  const sceneBefore=await page.evaluate(()=>({selected:rhine.stats().selected,canvas:document.querySelector('#three-scene canvas')?.dataset}));
  await page.evaluate(()=>window.checkCanvas=document.querySelector('#three-scene canvas'));
  await push({language:'zh-CN'});await push({language:'zh-HK'});
+ await page.evaluate(()=>document.fonts.ready);
  assert.equal(await page.evaluate(()=>rhine.stats().selected),sceneBefore.selected);
  assert.ok(await page.evaluate(()=>window.checkCanvas===document.querySelector('#three-scene canvas')));
  assert.equal(await page.locator('[data-tab="notes"]').getAttribute('aria-selected'),'true');
  assert.equal(await page.locator('[data-action="bookmark"]').getAttribute('aria-pressed'),'true');
  const detailHk=await page.locator('#detail-content').innerText();
  for(const label of ['DEPARTMENT / 科室','COLLECTION / 編目範圍','RELATED / 相關人物','STATUS / 狀態','RESEARCH NOTES / 研究記錄','設定參考 ↗','已收藏'])assert.ok(detailHk.includes(label),`Detail zh-HK missing ${label}`);
+ for(const item of await firstFonts(page,['#detail-content h2','.detail-title-cn','.research-notes li'])) assert.equal(item.first,'MiSans TC',`zh-HK detail ${item.selector} must compute MiSans TC first`);
  await page.locator('[data-tab="overview"]').click();
  assert.ok((await page.locator('#tab-panel').innerText()).includes('ABSTRACT / 摘要'));
+ for(const item of await firstFonts(page,['.tab-panel p'])) assert.equal(item.first,'MiSans TC',`zh-HK overview ${item.selector} must compute MiSans TC first`);
  await page.locator('[data-tab="history"]').click();
  assert.ok((await page.locator('#tab-panel').innerText()).includes('ACCESS LOG / 本次訪問'));
+ for(const item of await firstFonts(page,['.log-row'])) assert.equal(item.first,'MiSans TC',`zh-HK history ${item.selector} must compute MiSans TC first`);
  await page.locator('[data-tab="notes"]').click();
  await push({language:'en-US'});
  assert.equal(await page.evaluate(()=>rhine.stats().selected),sceneBefore.selected);
@@ -321,8 +362,27 @@ try{
  assert.equal(await errorPage.locator('.error-state strong').innerText(),'STARTUP FAILED');
  assert.equal(await errorPage.locator('.startup-error-detail').innerText(),rawDetail);
  await errorPage.close();
+ const zhCnBootPage=await browser.newPage({viewport:{width:1920,height:1080}});
+ zhCnBootPage.on('pageerror',e=>errors.push(e.message));
+ await zhCnBootPage.goto(`${origin}/?bootProbe=1&lang=zh-CN&name=%E5%8D%9A%E5%A3%AB&time=8.6&freeze=1`);
+ await zhCnBootPage.waitForFunction(()=>window.rhine?.stats().ready&&document.querySelector('.boot-phrase-live'));
+ await zhCnBootPage.evaluate(()=>document.fonts.ready);
+ assert.ok((await fontRequests(zhCnBootPage)).every(u=>!u.includes('/tc-')),'zh-CN boot with non-Latin login identity must not fetch tc-* shards');
+ assert.equal((await firstFonts(zhCnBootPage,['.boot-phrase-live']))[0].first,'MiSans','zh-CN .boot-phrase-live must use base MiSans');
+ await zhCnBootPage.close();
+ const zhHkBootPage=await browser.newPage({viewport:{width:1920,height:1080}});
+ zhHkBootPage.on('pageerror',e=>errors.push(e.message));
+ await zhHkBootPage.goto(`${origin}/?bootProbe=1&lang=zh-HK&name=%E5%8D%9A%E5%A3%AB&time=8.6&freeze=1`);
+ await zhHkBootPage.waitForFunction(()=>window.rhine?.stats().ready&&document.querySelector('.boot-phrase-live'));
+ await zhHkBootPage.evaluate(()=>document.fonts.ready);
+ assert.ok((await fontRequests(zhHkBootPage)).some(u=>u.includes('/tc-')),'zh-HK boot must load tc-* font shards');
+ const bootHkLive=await firstFonts(zhHkBootPage,['.boot-phrase-live']);
+ assert.equal(bootHkLive[0].text,'博士');
+ assert.equal(bootHkLive[0].first,'MiSans TC','zh-HK .boot-phrase-live must compute MiSans TC first');
+ for(const item of await brandMetrics(zhHkBootPage)) assert.equal(item.first,'MiSans',`zh-HK boot ${item.selector} must keep base MiSans`);
+ await zhHkBootPage.close();
  assert.deepEqual(errors,[]);
- const result={passed:true,browser:await browser.version(),checks:['host language on startup/reload','settings removed and stale actions ignored','all 40 English exports','canonical navigation','3-way live language switching (zh-CN/zh-HK/en-US)','user tasks/media unchanged','timer deadline and tasks preserved','detail headers/tab/bookmark/model canvas preserved','viewer ASSEMBLY/model/explosion preserved','search/filter preserved in zh-HK and en-US','workspace 1920/2560/390 layouts in zh-HK and en-US','dark HUD','relay switching','startup error localization'],errors};
+ const result={passed:true,browser:await browser.version(),checks:['host language on startup/reload','settings removed and stale actions ignored','all 40 English exports','canonical navigation','3-way live language switching (zh-CN/zh-HK/en-US)','user tasks/media unchanged','timer deadline and tasks preserved','detail headers/tab/bookmark/model canvas preserved','viewer ASSEMBLY/model/explosion preserved','search/filter preserved in zh-HK and en-US','workspace 1920/2560/390 layouts in zh-HK and en-US','dark HUD','relay switching','startup error localization','MiSans TC typography activation and MiSans brand invariance'],errors};
  await writeFile(`${out}/results.json`,JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
 }finally{await browser?.close();server.close();}

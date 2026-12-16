@@ -8,7 +8,7 @@ const files=all.map(path=>path.replaceAll('\\','/')).filter(path=>
   /^(assets|icons|archives|licenses)\/[^/]+\.[^/]+$/.test(path)||
   /^fonts\/.*\.(woff2|pdf|txt|json|md)$/.test(path)||
   /^audio\/(atmosphere|motif|pulse)\.ogg$/.test(path)
-).filter(path=>!/^assets\/archive-(cassette|assembly)\.glb$/.test(path)).sort();
+).filter(path=>!/^assets\/archive-(cassette|assembly)\.glb$/.test(path)&&!/^fonts\/[^/]+\/tc-[^/]+\//.test(path)).sort();
 if(!files.some(path=>/^assets\/index-.*\.js$/.test(path)))throw Error('Build the application before generating the offline cache.');
 const worker=await readFile('scripts/pwa-worker.js','utf8');
 const hash=createHash('sha256').update(worker);let bytes=0;
