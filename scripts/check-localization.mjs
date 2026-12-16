@@ -16,42 +16,123 @@ for (const [i,r] of en.records.entries()) {
   assert.ok(r.findings.every(f=>!(/\p{Script=Han}/u.test(f))));
   assert.equal(await readFile(`public/archives/en/RHINE-LAB-${r.id}.txt`,'utf8'),archiveText(r,'en-US'));
 }
+const uiEn=JSON.parse(await readFile('content/ui.en.json','utf8'));
+const uiHk=JSON.parse(await readFile('content/ui.zh-HK.json','utf8'));
+assert.deepEqual(Object.keys(uiHk),Object.keys(uiEn),'ui.zh-HK.json must have exact key parity with ui.en.json');
+for(const [k,v] of [
+ ['DEPARTMENT / 科室','DEPARTMENT / 科室'],
+ ['COLLECTION / 编目范围','COLLECTION / 編目範圍'],
+ ['RELATED / 相关人物','RELATED / 相關人物'],
+ ['STATUS / 状态','STATUS / 狀態'],
+ ['ABSTRACT / 摘要','ABSTRACT / 摘要'],
+ ['RESEARCH NOTES / 研究记录','RESEARCH NOTES / 研究記錄'],
+ ['ACCESS LOG / 本次访问','ACCESS LOG / 本次訪問'],
+ ['FILE / 档案','FILE / 檔案'],
+ ['ASSEMBLY / 装配结构','ASSEMBLY / 裝配結構'],
+])assert.equal(uiHk[k],v,`Preserve mixed header: ${k}`);
+for(const [k,v] of Object.entries(uiHk)){
+ assert.equal(typeof v,'string',`ui.zh-HK.json[${k}]`);
+ assert.ok(v.trim().length>0,`Empty ui.zh-HK.json[${k}]`);
+ assert.ok(!/[“”]/.test(v),`Use corner quotes instead of curly quotes in ui.zh-HK.json[${k}]`);
+ assert.ok(!/臺|專案|資訊資料/.test(v),`Avoid mechanical zh-TW phrasing in ui.zh-HK.json[${k}]`);
+}
+assert.ok(Object.values(uiHk).some(v=>v.includes('「')&&v.includes('」')),'ui.zh-HK.json uses corner quotes');
+for(const [k,term] of [
+ ['莱茵生命','萊茵生命'],
+ ['机构档案','機構檔案'],
+ ['工程研究','工程研究'],
+ ['生命科学','生命科學'],
+ ['能量研究','能量研究'],
+ ['特别项目','特別項目'],
+ ['全部档案','全部檔案'],
+ ['档案检索','檔案檢索'],
+ ['桌面工作台','桌面工作台'],
+ ['工作台功能','工作台功能'],
+ ['天后','天後'],
+ ['天前','天前'],
+ ['距离目标','距離目標'],
+ ['已到达目标','已到達目標'],
+ ['后','後'],
+ ['前','前'],
+ ['关闭窗口','關閉視窗'],
+ ['重新加载 →','重新載入 →'],
+ ['媒体信息未启用','媒體資訊未啟用'],
+ ['三维模型文件加载或解析失败。请检查网络连接后重试。','網絡連接'],
+ ['无法初始化 WebGL 三维渲染。请重启 Wallpaper Engine；若仍失败，请检查显卡驱动，并附上下面的错误信息。','顯示卡驅動程式'],
+ ['启动未能完成。请重试，并在反馈问题时附上下面的错误信息。','錯誤訊息'],
+ ['自定义壁纸无法读取，请在 Wallpaper Engine 属性中重新选择图片。','桌布'],
+])assert.ok(uiHk[k]?.includes(term),`ui.zh-HK.json[${k}] must include ${term}`);
 const project=JSON.parse(await readFile('wallpaper/project.json','utf8'));
 assert.equal(project.general.properties.language.value,'zh-CN');
+assert.deepEqual(project.general.properties.language.options,[
+ {label:'ui_language_0',value:'zh-CN'},
+ {label:'ui_language_2',value:'zh-HK'},
+ {label:'ui_language_1',value:'en-US'},
+]);
 assert.ok(!Object.hasOwn(project.general.properties,'showsettings'));
+const expectedTokens=new Set();
 for(const prop of Object.values(project.general.properties)) {
  if(prop.type==='group') {
   // WE sanitizes custom translations, then renders group headings as text.
   // Literal bilingual headings avoid showing decimal HTML entities.
-  assert.ok(!prop.text.startsWith('ui_') && /\p{Script=Han}/u.test(prop.text) && /[A-Za-z]/.test(prop.text));
+  assert.ok(!prop.text.startsWith('ui_') && /\p{Script=Han}/u.test(prop.text) && /[A-Za-z]/.test(prop.text) && prop.text.includes('|'));
   assert.ok(!/[<>]|&#?\w+;/.test(prop.text));
   continue;
  }
  for(const key of [prop.text,...(prop.options??[]).map(o=>o.label)]) {
   assert.ok(key.startsWith('ui_'));
-  for(const lang of ['zh-chs','en-us']) assert.ok(project.general.localization[lang][key],`${lang}: ${key}`);
+  expectedTokens.add(key);
+  for(const lang of ['zh-chs','zh-cht','en-us']) assert.ok(project.general.localization[lang]?.[key],`${lang}: ${key}`);
  }
 }
-console.log('40 bilingual records, matching navigation, English exports and host labels passed.');
+for(const lang of ['zh-chs','zh-cht','en-us']){
+ const map=project.general.localization[lang];
+ assert.deepEqual(Object.keys(map).sort(),[...expectedTokens].sort(),`${lang} must match expected ui_* tokens`);
+ assert.equal(map.ui_language_0,'简体中文',`${lang}: ui_language_0`);
+ assert.equal(map.ui_language_1,'English',`${lang}: ui_language_1`);
+ assert.equal(map.ui_language_2,'繁體中文',`${lang}: ui_language_2`);
+}
+const zhCht=project.general.localization['zh-cht'];
+assert.equal(zhCht.ui_language,'語言 / Language');
+for(const [k,v] of Object.entries(zhCht)){
+ assert.ok(!/[“”]/.test(v),`zh-cht.${k} should not use curly quotes`);
+ assert.ok(!/臺|專案|資訊資料/.test(v),`zh-cht.${k} must avoid mechanical zh-TW phrasing`);
+}
+for(const [k,term] of [
+ ['ui_desktopmode','預設'],
+ ['ui_customwallpaper','桌布'],
+ ['ui_customwallpaper','自訂'],
+ ['ui_qualityshadows','解像度'],
+ ['ui_showfooter','頁尾'],
+ ['ui_modelprecision','檢視器'],
+])assert.ok(zhCht[k].includes(term),`zh-cht.${k} must include ${term}`);
+console.log('40 bilingual records, matching navigation, English exports, zh-HK UI dictionary and host labels passed.');
 if(process.argv.includes('--content-only')) process.exit(0);
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=resolve('release/wallpaper'), out='verification/localization';
+const root=resolve('release/wallpaper'), out=process.env.LOCALIZATION_OUT || 'verification/localization';
 await mkdir(out,{recursive:true});
-const defaults={language:'en-US',boot:false,load3donstartup:false,desktopmode:'workbench',sound:false,music:false,reduced:true,renderquality:'performance',task1:'今日事项',eventname:'My event',eventdate:'2027-01-01'};
+const defaults={language:'en-US',boot:false,load3donstartup:false,desktopmode:'workbench',sound:false,music:false,reduced:true,renderquality:'performance',task1:'今日事项',eventname:'My event',eventdate:'2028-01-01'};
 const properties=Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,{value:v}]));
 const server=createServer(async(req,res)=>{
  try{
-  let path=new URL(req.url,'http://localhost').pathname;
+  const url=new URL(req.url,'http://localhost');
+  let path=url.pathname;
   if(path==='/')path='/index.html';
   const target=resolve(root, '.'+decodeURIComponent(path));
   assert.ok(target.startsWith(root));
   let data=await readFile(target);
-  if(path==='/index.html')data=Buffer.from(data.toString().replace('</head>',`<script>wallpaperPropertyListener.applyUserProperties(${JSON.stringify(properties)})</script></head>`));
+  if(path==='/index.html'){
+   const bootProps=url.searchParams.get('errorProbe')==='1'
+    ?{...properties,language:{value:url.searchParams.get('lang')||'zh-HK'},load3donstartup:{value:true}}
+    :properties;
+   data=Buffer.from(data.toString().replace('</head>',`<script>wallpaperPropertyListener.applyUserProperties(${JSON.stringify(bootProps)})</script></head>`));
+  }
   res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.woff2':'font/woff2'})[extname(target)]||'application/octet-stream');res.end(data);
  }catch{res.statusCode=404;res.end();}
 });
-await new Promise(r=>server.listen(5194,'127.0.0.1',r));
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin=`http://127.0.0.1:${server.address().port}`;
 let browser;
 try{
  browser=await chromium.launch({channel:'msedge',headless:true});
@@ -59,7 +140,22 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const push=values=>page.evaluate(values=>window.wallpaperPropertyListener.applyUserProperties(Object.fromEntries(Object.entries(values).map(([k,v])=>[k,{value:v}]))),values);
  const ready=()=>page.waitForFunction(()=>window.rhine?.stats().ready&&rhine.stats().startup==='started');
- await page.goto('http://127.0.0.1:5194');await ready();
+ const assertNoOverflow=async tag=>{
+  for(const size of [{width:1920,height:1080},{width:2560,height:1440},{width:390,height:844}]){
+   await page.setViewportSize(size);
+   await page.screenshot({path:`${out}/workspace-${tag}${size.width}.png`});
+   const clipped=await page.locator('.wb-nav button,.wb-title,.wb-date').evaluateAll(nodes=>nodes.filter(n=>{
+     if(!n.getClientRects().length)return false;
+     const bounds=n.getBoundingClientRect(),walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);
+     while(walker.nextNode()) {const range=document.createRange();range.selectNodeContents(walker.currentNode);if([...range.getClientRects()].some(r=>r.right>bounds.right+2||r.left<bounds.left-2))return true;}
+     return false;
+   }).map(n=>n.textContent));
+   assert.deepEqual(clipped,[],`Text overflow (${tag || 'en-US'}) at ${size.width}`);
+  }
+  await page.setViewportSize({width:1920,height:1080});
+ };
+ await page.goto(origin);await ready();
+ const brandBaseline=await page.locator('.brand').innerText();
  assert.equal(await page.locator('html').getAttribute('lang'),'en-US');
  assert.equal(await page.locator('.settings-button,[data-action="settings"]').count(),0);
  assert.equal(await page.locator('.wb-heading h2').innerText(),"Today's tasks");
@@ -72,6 +168,20 @@ try{
  await push({language:'zh-CN'});
  assert.equal(await page.locator('.wb-heading h2').innerText(),'今日事项');
  assert.equal(await page.locator('.wb-title').innerText(),'专注计时');
+ await push({language:'zh-HK'});
+ assert.equal(await page.locator('html').getAttribute('lang'),'zh-HK');
+ assert.equal(await page.locator('.wb-heading h2').innerText(),'今日事項');
+ assert.equal(await page.locator('.wb-title').innerText(),'專注計時');
+ assert.equal(await page.locator('[data-wb-timer="toggle"]').innerText(),'暫停');
+ assert.equal(await page.locator('.wb-task > span:last-child').innerText(),'今日事项','Never translate user text in zh-HK');
+ assert.match(await page.locator('.wb-date-numbers').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
+ assert.match(await page.locator('.wb-date-weekday').innerText(),/^星期[一二三四五六日]$/);
+ await push({soundvolume:17,language:'invalid'});
+ assert.equal(await page.locator('html').getAttribute('lang'),'zh-HK');
+ await push({language:'zh'});
+ assert.equal(await page.locator('html').getAttribute('lang'),'zh-HK');
+ assert.equal(await page.locator('.brand').innerText(),brandBaseline,'Authored English Graphics stay invariant in zh-HK');
+ await assertNoOverflow('hk-');
  await push({language:'en-US'});
  assert.equal(await page.locator('.wb-title').innerText(),'Focus timer');
  assert.equal(await page.locator('[data-wb-timer="toggle"]').innerText(),'Pause');
@@ -79,29 +189,31 @@ try{
  assert.equal(after.timer.deadline,progress.timer.deadline);assert.deepEqual(after.done,progress.done);
  await push({soundvolume:17,language:'invalid'});
  assert.equal(await page.locator('html').getAttribute('lang'),'en-US');
- for(const size of [{width:1920,height:1080},{width:2560,height:1440},{width:390,height:844}]){
-  await page.setViewportSize(size);
-  await page.screenshot({path:`${out}/workspace-${size.width}.png`});
-  const clipped=await page.locator('.wb-nav button,.wb-title,.wb-date').evaluateAll(nodes=>nodes.filter(n=>{
-    if(!n.getClientRects().length)return false;
-    const bounds=n.getBoundingClientRect(),walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);
-    while(walker.nextNode()) {const range=document.createRange();range.selectNodeContents(walker.currentNode);if([...range.getClientRects()].some(r=>r.right>bounds.right+2||r.left<bounds.left-2))return true;}
-    return false;
-  }).map(n=>n.textContent));
-  assert.deepEqual(clipped,[],`Text overflow at ${size.width}`);
- }
- await page.setViewportSize({width:1920,height:1080});
+ await assertNoOverflow('');
  await page.locator('[data-wb-lane="2"]').click();
- await push({eventdate:'2027-01-01'});
+ await push({eventdate:'2028-01-01'});
  assert.ok(!/\p{Script=Han}/u.test(await page.locator('.wb-content').innerText()));
  await page.screenshot({path:`${out}/event-en.png`});
+ await push({language:'zh-HK'});
+ const futureEventHk=await page.locator('.wb-content').innerText();
+ assert.ok(futureEventHk.includes('天後')&&futureEventHk.includes('距離目標')&&!futureEventHk.includes('天后'),`Expected zh-HK future countdown, got: ${futureEventHk}`);
+ await push({eventdate:'2020-01-01'});
+ const pastEventHk=await page.locator('.wb-content').innerText();
+ assert.ok(pastEventHk.includes('天前')&&pastEventHk.includes('已到達目標'),`Expected zh-HK past countdown, got: ${pastEventHk}`);
  await push({eventdate:'invalid'});
+ assert.equal(await page.locator('.wb-empty').innerText(),'目標日期格式不正確');
+ await push({eventdate:''});
+ assert.equal(await page.locator('.wb-empty').innerText(),'留一個值得期待的日子。');
+ await push({language:'en-US',eventdate:'invalid'});
  assert.equal(await page.locator('.wb-empty').innerText(),'Invalid target date');
  await push({eventdate:''});
  assert.equal(await page.locator('.wb-empty').innerText(),'Keep a date to look forward to.');
  await page.locator('[data-wb-lane="3"]').click();
  await page.evaluate(()=>{rhineWallpaperMedia.status={enabled:true};rhineWallpaperMedia.properties={title:'今日事项',artist:'Sample artist'};window.dispatchEvent(new Event('rhine-wallpaper-media'));});
- await push({language:'zh-CN'});await push({language:'en-US'});
+ await push({language:'zh-CN'});await push({language:'zh-HK'});
+ assert.equal(await page.locator('.wb-media h3').innerText(),'今日事项');
+ assert.equal(await page.locator('.wb-media small').innerText(),'媒體已暫停或停止');
+ await push({language:'en-US'});
  assert.equal(await page.locator('.wb-media h3').innerText(),'今日事项');
  await page.reload();await ready();
  assert.equal(await page.locator('html').getAttribute('lang'),'en-US');
@@ -112,6 +224,10 @@ try{
  assert.equal(await page.locator('.settings-modal').count(),0);
  await page.locator('[data-action="toggle-three"]').click();
  await page.waitForFunction(()=>rhine.stats().threeState==='on',{},{timeout:60000});
+ await push({language:'zh-HK'});
+ assert.ok((await page.locator('.archive-hint').innerText()).includes('前後檔案'));
+ assert.equal(await page.locator('[data-action="prev"]').getAttribute('aria-label'),'上一個檔案');
+ await push({language:'en-US'});
  await page.evaluate(()=>rhine.select(39));
  await page.locator('[data-action="open"]').first().click();
  await page.waitForFunction(()=>rhine.stats().mode==='detail');
@@ -119,7 +235,19 @@ try{
  await page.locator('[data-action="bookmark"]').click();
  const sceneBefore=await page.evaluate(()=>({selected:rhine.stats().selected,canvas:document.querySelector('#three-scene canvas')?.dataset}));
  await page.evaluate(()=>window.checkCanvas=document.querySelector('#three-scene canvas'));
- await push({language:'zh-CN'});await push({language:'en-US'});
+ await push({language:'zh-CN'});await push({language:'zh-HK'});
+ assert.equal(await page.evaluate(()=>rhine.stats().selected),sceneBefore.selected);
+ assert.ok(await page.evaluate(()=>window.checkCanvas===document.querySelector('#three-scene canvas')));
+ assert.equal(await page.locator('[data-tab="notes"]').getAttribute('aria-selected'),'true');
+ assert.equal(await page.locator('[data-action="bookmark"]').getAttribute('aria-pressed'),'true');
+ const detailHk=await page.locator('#detail-content').innerText();
+ for(const label of ['DEPARTMENT / 科室','COLLECTION / 編目範圍','RELATED / 相關人物','STATUS / 狀態','RESEARCH NOTES / 研究記錄','設定參考 ↗','已收藏'])assert.ok(detailHk.includes(label),`Detail zh-HK missing ${label}`);
+ await page.locator('[data-tab="overview"]').click();
+ assert.ok((await page.locator('#tab-panel').innerText()).includes('ABSTRACT / 摘要'));
+ await page.locator('[data-tab="history"]').click();
+ assert.ok((await page.locator('#tab-panel').innerText()).includes('ACCESS LOG / 本次訪問'));
+ await page.locator('[data-tab="notes"]').click();
+ await push({language:'en-US'});
  assert.equal(await page.evaluate(()=>rhine.stats().selected),sceneBefore.selected);
  assert.ok(await page.evaluate(()=>window.checkCanvas===document.querySelector('#three-scene canvas')));
  assert.equal(await page.locator('[data-tab="notes"]').getAttribute('aria-selected'),'true');
@@ -131,7 +259,12 @@ try{
  await page.waitForFunction(()=>document.querySelector('.viewer-loading').hidden);
  await page.locator('[data-viewer="explode"]').click();
  await page.evaluate(()=>window.checkViewer=document.querySelector('.viewer-canvas canvas'));
- await push({language:'zh-CN'});await push({language:'en-US'});
+ await push({language:'zh-CN'});await push({language:'zh-HK'});
+ assert.equal(await page.locator('.model-viewer').getAttribute('data-exploded'),'true');
+ assert.ok(await page.evaluate(()=>window.checkViewer===document.querySelector('.viewer-canvas canvas')));
+ const viewerHk=await page.locator('.model-viewer').innerText();
+ for(const label of ['ASSEMBLY / 裝配結構','資訊基板','清晰','磨砂','返回檔案','復位視角'])assert.ok(viewerHk.includes(label),`Viewer zh-HK missing ${label}`);
+ await push({language:'en-US'});
  assert.equal(await page.locator('#viewer-title').innerText(),'Hall of Stasis');
  assert.equal(await page.locator('.model-viewer').getAttribute('data-exploded'),'true');
  assert.ok(await page.evaluate(()=>window.checkViewer===document.querySelector('.viewer-canvas canvas')));
@@ -139,11 +272,22 @@ try{
  await page.screenshot({path:`${out}/viewer-en.png`});
  await page.locator('[data-viewer="close"]').click();
  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('data-action')),'model-viewer','Viewer focus returns after locale refresh');
+ await push({language:'zh-HK'});
  await page.locator('[data-action="search"]').click();
+ assert.equal(await page.locator('.terminal-modal').getAttribute('aria-label'),'檔案檢索');
+ assert.equal(await page.locator('.terminal-modal h2 small').innerText(),'內部檔案檢索');
+ assert.equal(await page.locator('.category-filters button.active').innerText(),'全部檔案');
+ assert.equal(await page.locator('.result-row').count(),40,'zh-HK All archives filter shows all 40 records');
  await page.locator('.category-filters button').nth(2).click();
  await page.locator('#archive-search').fill('X-');
  const count=await page.locator('.result-row').count();
- await push({language:'zh-CN'});await push({language:'en-US'});
+ await push({language:'zh-CN'});
+ assert.equal(await page.locator('#archive-search').inputValue(),'X-');
+ assert.equal(await page.locator('.result-row').count(),count);
+ await push({language:'zh-HK'});
+ assert.equal(await page.locator('#archive-search').inputValue(),'X-');
+ assert.equal(await page.locator('.result-row').count(),count);
+ await push({language:'en-US'});
  assert.equal(await page.locator('#archive-search').inputValue(),'X-');
  assert.equal(await page.locator('.result-row').count(),count);
  assert.equal(await page.locator('.category-filters button.active').innerText(),'Engineering');
@@ -152,13 +296,33 @@ try{
  await page.locator('[data-action="close-modal"]').click();
  await push({desktopmode:'workbench',hudparallax:true,huddepth:20,colortheme:'dark'});
  await page.screenshot({path:`${out}/workspace-dark-hud.png`});
+ await push({language:'zh-HK'});
+ assert.ok((await page.locator('.relay-entry').innerText()).includes('波紋接力'));
  await page.locator('.relay-entry').click();
- await push({language:'zh-CN'});await push({language:'en-US'});
+ assert.equal(await page.locator('.relay-exit').innerText(),'結束遊戲');
+ assert.equal(await page.locator('.relay-message').innerText(),'點擊抬起的檔案，接住下一道波紋');
+ await push({language:'zh-CN'});await push({language:'zh-HK'});
+ assert.equal(await page.locator('.relay-exit').innerText(),'結束遊戲');
+ await push({language:'en-US'});
  assert.equal(await page.locator('.relay-exit').innerText(),'Exit game');
  await page.locator('.relay-exit').click();
  assert.equal(await page.locator('.settings-button').count(),0);
+ const errorPage=await browser.newPage({viewport:{width:1280,height:720}});
+ errorPage.on('pageerror',e=>errors.push(e.message));
+ await errorPage.route('**/archive-cassette*.glb',r=>r.fulfill({status:404,body:'missing model'}));
+ await errorPage.goto(`${origin}/?errorProbe=1&lang=zh-HK`);
+ await errorPage.waitForSelector('.error-state');
+ assert.equal(await errorPage.locator('.error-state strong').innerText(),'啟動失敗');
+ assert.ok((await errorPage.locator('.error-state p').innerText()).includes('三維模型檔案讀取或解析失敗'));
+ assert.equal(await errorPage.locator('.error-state button').innerText(),'重新載入 →');
+ const rawDetail=await errorPage.locator('.startup-error-detail').innerText();
+ assert.ok(rawDetail.startsWith('[MODEL_RESOURCE]'),`Expected raw MODEL_RESOURCE error detail, got: ${rawDetail}`);
+ await errorPage.evaluate(()=>window.wallpaperPropertyListener.applyUserProperties({language:{value:'en-US'}}));
+ assert.equal(await errorPage.locator('.error-state strong').innerText(),'STARTUP FAILED');
+ assert.equal(await errorPage.locator('.startup-error-detail').innerText(),rawDetail);
+ await errorPage.close();
  assert.deepEqual(errors,[]);
- const result={passed:true,browser:await browser.version(),checks:['host language on startup/reload','settings removed and stale actions ignored','all 40 English exports','canonical navigation','user tasks/media unchanged','timer deadline and tasks preserved','detail tab/bookmark/model canvas preserved','viewer model/explosion preserved','search/filter preserved','workspace 1920/2560/390 layouts','dark HUD','relay switching'],errors};
+ const result={passed:true,browser:await browser.version(),checks:['host language on startup/reload','settings removed and stale actions ignored','all 40 English exports','canonical navigation','3-way live language switching (zh-CN/zh-HK/en-US)','user tasks/media unchanged','timer deadline and tasks preserved','detail headers/tab/bookmark/model canvas preserved','viewer ASSEMBLY/model/explosion preserved','search/filter preserved in zh-HK and en-US','workspace 1920/2560/390 layouts in zh-HK and en-US','dark HUD','relay switching','startup error localization'],errors};
  await writeFile(`${out}/results.json`,JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
 }finally{await browser?.close();server.close();}

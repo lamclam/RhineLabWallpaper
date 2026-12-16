@@ -24,12 +24,17 @@ export const records: ArchiveRecord[] = content.records.map((record, index) =>
     get: () => (language() === "en-US" ? english.records[index] : record)[key as keyof ArchiveRecord],
   }]))) as ArchiveRecord,
 );
-const categorySets = [["全部档案", ...content.categories], ["All archives", ...english.categories]];
+const categorySets = [
+  ["全部档案", ...content.categories],
+  ["All archives", ...english.categories],
+  ["全部檔案", ...content.categories],
+];
 export const categories = [...categorySets[0]];
 export const archiveColumns = [...content.columns];
 export const categoryIndex = (value: string) => Math.max(...categorySets.map(set => set.indexOf(value)));
 window.addEventListener(localeEvent, () => {
-  categories.splice(0, categories.length, ...categorySets[language() === "en-US" ? 1 : 0]);
+  const set = language() === "en-US" ? categorySets[1] : language() === "zh-HK" ? categorySets[2] : categorySets[0];
+  categories.splice(0, categories.length, ...set);
   archiveColumns.splice(0, archiveColumns.length, ...(language() === "en-US" ? english.columns : content.columns));
 });
 

@@ -263,7 +263,7 @@ export class Workbench {
       const days = Math.ceil(Math.abs(delta) / 86400000);
       const dayLabel = language() === "en-US"
         ? `${days === 1 ? "DAY" : "DAYS"} ${delta > 0 ? "TO GO" : "AGO"}`
-        : delta > 0 ? "天后" : "天前";
+        : delta > 0 ? tr("天后") : tr("天前");
       html = !text ? tr('<p class="wb-empty">留一个值得期待的日子。</p><p class="wb-muted">在 Wallpaper Engine 中填写日程名称与目标日期。</p>') : target === null ? tr('<p class="wb-empty">目标日期格式不正确</p><p class="wb-muted">请填写 YYYY-MM-DD，或 YYYY-MM-DD HH:mm。</p>') : tr`<p class="wb-event">${escapeHtml(title || tr("重要日程"))}</p><div class="wb-large">${days}<small>${dayLabel}</small></div><p class="wb-muted">${delta > 0 ? tr("距离目标") : tr("已到达目标")} · ${escapeHtml(text)}<br>${Math.floor(Math.abs(delta) / 3600000)} 小时 ${Math.floor(Math.abs(delta) / 60000) % 60} 分钟${delta > 0 ? tr("后") : tr("前")}</p>`;
     }
     if (this.lane === 3) {

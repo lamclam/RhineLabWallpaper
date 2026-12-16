@@ -2,9 +2,16 @@
 // desktop wallpaper, workshop ID or user's saved project preferences.
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
 import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
 import {resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
+const exe=process.env.WALLPAPER_ENGINE_EXE || 'D:/Game/Steam/steamapps/common/wallpaper_engine/wallpaper64.exe';
+if(!existsSync(exe)){
+ console.log(`Skipping native WE host localization check: executable not found at ${exe}`);
+ process.exit(0);
+}
+const out=process.env.LOCALIZATION_OUT || 'verification/localization';
 const scratch=resolve('.tools/localization-host');
 assert.ok(scratch.startsWith(resolve('.tools')+sep));
 await mkdir(scratch,{recursive:true});
@@ -32,6 +39,11 @@ async function probe(){
  const before=JSON.parse(localStorage.getItem('rhine-workbench-v1'));
  push({language:'zh-CN'});
  check(document.querySelector('.wb-title').textContent==='专注计时','Chinese switch');
+ push({language:'zh-HK'});
+ check(document.documentElement.lang==='zh-HK','Traditional Chinese lang');
+ check(document.querySelector('.wb-heading h2').textContent==='今日事項','Traditional Chinese workspace');
+ check(document.querySelector('.wb-title').textContent==='專注計時','Traditional Chinese switch');
+ check(document.querySelector('.wb-task > span:last-child').textContent==='今日事项','User task preserved in zh-HK');
  push({language:'en-US'});
  const after=JSON.parse(localStorage.getItem('rhine-workbench-v1'));
  check(document.querySelector('.wb-title').textContent==='Focus timer','English switch');
@@ -46,22 +58,25 @@ async function probe(){
  check(opening.text.startsWith('ID CONFIRMED'),'Authored English identity text is actually rendered');
  push({language:'zh-CN'});
  check(document.querySelector('#boot').innerHTML===opening.html,'Existing English opening graphics unchanged');
+ push({language:'zh-HK'});
+ check(document.querySelector('#boot').innerHTML===opening.html,'Traditional Chinese option leaves opening graphics unchanged');
  push({language:'en-US'});
  check(document.querySelector('#boot').innerHTML===opening.html,'English option leaves opening graphics unchanged');
- return {passed:true,userAgent:navigator.userAgent,protocol:location.protocol,initialLanguage:rhineWallpaperHost.properties.language.value,openingText:opening.text,checks:['actual host property on startup','live language callbacks','timer/tasks preserved','settings removed','opening graphics identical across languages']};
+ return {passed:true,userAgent:navigator.userAgent,protocol:location.protocol,initialLanguage:rhineWallpaperHost.properties.language.value,openingText:opening.text,checks:['actual host property on startup','live 3-way language callbacks','timer/tasks preserved','settings removed','opening graphics identical across languages']};
 }
-const port=5196;let complete;
+let complete;
 const result=new Promise(r=>complete=r);
 const server=createServer(async(req,res)=>{res.setHeader('Access-Control-Allow-Origin','*');let body='';for await(const c of req)body+=c;try{complete(JSON.parse(body));}catch{}res.end('ok');});
-await new Promise(r=>server.listen(port,'127.0.0.1',r));
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const port=server.address().port;
 await writeFile(`${scratch}/index.html`,await readFile(`${scratch}/index.html`,'utf8')+`<script>(${probe.toString()})().then(result=>fetch('http://127.0.0.1:${port}',{method:'POST',body:JSON.stringify(result)})).catch(error=>fetch('http://127.0.0.1:${port}',{method:'POST',body:JSON.stringify({error:String(error),stack:error.stack})}));</script>`);
 const location='Rhine Lab localization diagnostic';
-const run=args=>new Promise((r,j)=>{const child=spawn('D:/Game/Steam/steamapps/common/wallpaper_engine/wallpaper64.exe',args,{windowsHide:true});child.on('error',j);child.on('close',r);});
+const run=args=>new Promise((r,j)=>{const child=spawn(exe,args,{windowsHide:true});child.on('error',j);child.on('close',r);});
 let timer;
 try{
  await run(['-control','openWallpaper','-file',`${scratch}/project.json`,'-playInWindow',location,'-width','1280','-height','720','-x','-30000','-y','-30000']);
  const data=await Promise.race([result,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Native host timeout')),90000);})]);
- await mkdir('verification/localization',{recursive:true});
- await writeFile('verification/localization/host.json',JSON.stringify(data,null,2)+'\n');
+ await mkdir(out,{recursive:true});
+ await writeFile(`${out}/host.json`,JSON.stringify(data,null,2)+'\n');
  assert.equal(data.error,undefined,JSON.stringify(data));console.log(JSON.stringify(data));
 }finally{clearTimeout(timer);server.close();await run(['-control','closeWallpaper','-location',location]);}

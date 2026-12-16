@@ -1,15 +1,20 @@
 import english from "../content/ui.en.json";
+import traditional from "../content/ui.zh-HK.json";
 
-export type Language = "zh-CN" | "en-US";
+export type Language = "zh-CN" | "zh-HK" | "en-US";
 let current: Language = "zh-CN";
 export const language = () => current;
 export const localeEvent = "rhine-language-change";
-const dictionary: Record<string, string> = english;
+const dictionaries: Record<Exclude<Language, "zh-CN">, Record<string, string>> = {
+  "zh-HK": traditional,
+  "en-US": english,
+};
 
 // Translate only authored literal segments. Interpolated names, tasks and media
 // metadata never pass through the dictionary, even if they match a UI label.
 export function translateLiteral(source: string): string {
   if (current === "zh-CN") return source;
+  const dictionary = dictionaries[current];
   return source.replace(/[^<>"\r\n]+/g, part => {
     const key = part.trim();
     return Object.hasOwn(dictionary, key) ? part.replace(key, dictionary[key]) : part;
@@ -23,7 +28,7 @@ export function tr(source: string | TemplateStringsArray, ...values: unknown[]):
 export function setLanguage(value: unknown): boolean {
   // Existing installations stay Chinese; invalid or missing partial updates do
   // not reset a valid choice. The host, not localStorage, owns this setting.
-  if (value !== "zh-CN" && value !== "en-US") return false;
+  if (value !== "zh-CN" && value !== "zh-HK" && value !== "en-US") return false;
   if (value === current) return false;
   current = value;
   document.documentElement.lang = value;
