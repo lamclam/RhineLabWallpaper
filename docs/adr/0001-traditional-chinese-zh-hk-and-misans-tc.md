@@ -11,4 +11,4 @@ We added Traditional Chinese (`繁體中文`, identified as `zh-HK`) as a third 
 ## Consequences
 
 - Never run bulk `zh-TW` phrase conversion over `content/ui.zh-HK.json` or `content/archives.zh-HK.json`; software controls follow `zh-HK` phrasing and archives follow official *Arknights* Traditional Chinese lore.
-- Keep `.brand` and the 3D cassette label canvas explicitly on `MiSans`, and exclude `tc-*` font shards (and `archives/zh-hk/*.txt`) from the `zh-CN`-only standalone Web PWA Service Worker precache so mobile offline installs avoid ~10.4 MiB of unused assets.
+- Keep `.brand` and the 3D cassette label canvas explicitly on `MiSans`, and exclude `tc-*` font shards and non-default `archives/zh-hk/` & `archives/en/` archive exports from the `zh-CN`-only standalone Web PWA Service Worker precache so mobile offline installs avoid ~11.6 MiB of unused `tc-*` font shards (plus non-default archive text exports).

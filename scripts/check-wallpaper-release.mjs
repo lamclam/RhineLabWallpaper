@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { archiveLocales } from "./archive-content.mjs";
 import { readZip } from "./zip-utils.mjs";
 
 const FOLDER = "RhineLabWallpaper";
@@ -94,8 +95,6 @@ if (project.preview)
 assert.ok(byName.has(`${FOLDER}/LICENSE`), "LICENSE is missing");
 assert.ok(byName.has(`${FOLDER}/THIRD-PARTY-NOTICES.txt`), "Third-party notices are missing");
 assert.ok(byName.has(`${FOLDER}/fonts/MiSans-license.pdf`), "MiSans license is missing");
-assert.equal([...byName.keys()].filter(name => name.startsWith(`${FOLDER}/archives/en/`) && name.endsWith('.txt')).length, 40, "All English archive downloads must ship");
-assert.equal([...byName.keys()].filter(name => /^archives\/zh-hk\/RHINE-LAB-X-\d{3}\.txt$/.test(name.slice(FOLDER.length + 1))).length, 40, "All Traditional Chinese archive downloads must ship");
 
 const html = read(`${FOLDER}/index.html`).toString("utf8");
 assert.ok(
@@ -169,14 +168,15 @@ assert.equal(
   fontSource.files.length,
   `Expected all ${fontSource.files.length} vendored font shards, found ${fontFiles.length}`,
 );
-const archiveTexts = packaged.filter((name) =>
-  /^archives\/RHINE-LAB-X-\d{3}\.txt$/.test(name),
-);
-assert.equal(
-  archiveTexts.length,
-  40,
-  `Expected 40 exported archive texts, found ${archiveTexts.length}`,
-);
+for (const [language, { exportSubdir }] of Object.entries(archiveLocales)) {
+  const pattern = new RegExp(`^archives/${exportSubdir}RHINE-LAB-X-\\d{3}\\.txt$`);
+  const archiveTexts = packaged.filter((name) => pattern.test(name));
+  assert.equal(
+    archiveTexts.length,
+    40,
+    `Expected 40 exported ${language} archive texts in archives/${exportSubdir}, found ${archiveTexts.length}`,
+  );
+}
 
 const bytes = projectEntries.reduce(
   (total, entry) => total + entry.data.length,

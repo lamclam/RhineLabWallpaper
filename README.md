@@ -222,9 +222,9 @@ npm run preview
 
 ### 显示与偏好
 
-布局以 **1920 × 1080** 为基准等比例适应窗口，主要面向桌面与横向屏幕。设置页提供音效与背景音乐的独立开关、独立音量，以及减少动态效果、画质、全屏和重新播放开场。收藏和偏好保存在当前浏览器中。
+布局以 **1920 × 1080** 为基准等比例适应窗口，在网页与壁纸中均支持多种纵横比布局。Wallpaper Engine 版的声音开关、独立音量、减少动态效果、画质与内容语言等长期配置统一在 **WE 壁纸属性面板**调整（界面内不渲染设置弹窗）；独立网页版保留右上角设置页，除上述选项外还提供全屏与重新播放开场。收藏和本地运行偏好保存在当前浏览器／WebView 存储中。
 
-首次载入需要加载字体与 GLB 模型。项目保留了四份官方 MiSans WOFF2，合计约 19.7 MB，按实际使用加载。画质预设为**性能、原始、高、极高**，默认使用原始；精细设置可调整渲染比例、像素密度、抗锯齿、纹理过滤、透明材质分辨率、阴影、环境遮蔽及景深。运行不够流畅时可选性能档；需要简化镜头、文字与揭示动画时，可启用减少动态效果。
+首次载入需要加载字体与 GLB 模型。项目通过已校验的 [`misans-webfont@4.3.1`](public/fonts/misans-webfont-4.3.1/source.json) 随包分发 `MiSans` 与 `MiSans TC` 分片（`300`/`400`/`600`/`700` 字重，按实际字符与当前内容语言按需加载，其中 `zh-HK` 启用约 11.6 MiB 的 `tc-*` 分片；独立网页版 `zh-CN` 的 PWA 离线缓存会排除 `tc-*` 分片与非默认语言导出目录）。画质预设为**性能、原始、高、极高**，默认使用原始；精细设置可调整渲染比例、像素密度、抗锯齿、纹理过滤、透明材质分辨率、阴影、环境遮蔽及景深。运行不够流畅时可选性能档；需要简化镜头、文字与揭示动画时，可启用减少动态效果。
 
 ## 工程结构
 
@@ -299,7 +299,7 @@ node scripts/check-identity-theme.mjs
 
 模型为重新制作；实时折射、景深、灯光与局部细节和原 PV 仍有差异。身份验证画面是演示状态机，不连接真实身份或业务服务。
 
-- **MiSans**：使用小米官方字体文件，保留[字体许可](public/fonts/MiSans-license.pdf)及字体目录内的版权说明，设置页也提供署名与许可入口。
+- **MiSans / MiSans TC**：随包分发来自 `misans-webfont@4.3.1`（字体版本 4.003）的原字节未修改分片；第三方声明与版权汇总见 [`public/THIRD-PARTY-NOTICES.txt`](public/THIRD-PARTY-NOTICES.txt)（随壁纸与网页包输出至根目录 `THIRD-PARTY-NOTICES.txt`），完整字体许可与来源校验见 [`public/fonts/`](public/fonts/)（含[字体许可](public/fonts/MiSans-license.pdf)、[版权说明](public/fonts/NOTICE.txt)与[分片清单](public/fonts/misans-webfont-4.3.1/source.json)）。Wallpaper Engine 版不在界面内显示许可入口；独立网页版的设置弹窗仍保留字体许可链接。
 - **Rolling Number**：用于编号和文字滚动，许可见 [`public/licenses/rolling-number.txt`](public/licenses/rolling-number.txt)。
 - **声音**：三轨配乐为本项目程序编配；逐字输入使用原 PV 的三个 38ms 短音，来源与处理记录见 [音频说明](public/audio/README.md)。原片短音及其衍生片段不纳入原创配乐的 MIT 授权声明。
 - **其他依赖**：各自遵循其原有许可。源码公开不改变第三方资源的权利。

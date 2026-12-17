@@ -1,37 +1,9 @@
 // Uses a disposable HTTP server to exercise real service-worker updates/failures.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { existsSync } from 'node:fs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
-import { pathToFileURL } from 'node:url';
-async function loadPlaywright() {
-  if (process.env.PLAYWRIGHT_MODULE) {
-    const mod = await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
-    return mod.chromium ? mod : mod.default;
-  }
-  try {
-    const mod = await import('playwright');
-    return mod.chromium ? mod : mod.default;
-  } catch {
-    for (const candidate of ['.tools/playwright/node_modules/playwright/index.js', '../../.tools/playwright/node_modules/playwright/index.js']) {
-      if (existsSync(resolve(candidate))) {
-        const mod = await import(pathToFileURL(resolve(candidate)).href);
-        return mod.chromium ? mod : mod.default;
-      }
-    }
-    throw new Error('Playwright module not found. Set PLAYWRIGHT_MODULE or install playwright.');
-  }
-}
-async function launchBrowser(chromium) {
-  const args = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
-  if (process.env.REVIEW_CHANNEL) return chromium.launch({ channel: process.env.REVIEW_CHANNEL, headless: true, args });
-  try {
-    return await chromium.launch({ channel: 'chrome', headless: true, args });
-  } catch {
-    return chromium.launch({ channel: 'msedge', headless: true, args });
-  }
-}
+import { launchBrowser, loadPlaywright } from './playwright-helper.mjs';
 const { chromium } = await loadPlaywright();
 const metadata=JSON.parse(await readFile('dist/pwa-build.json','utf8'));
 let revision=1,fail=false;
