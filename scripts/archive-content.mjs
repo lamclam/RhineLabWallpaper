@@ -14,11 +14,56 @@ const requiredFields = [
 ];
 const isText = (value) => typeof value === "string" && value.trim().length > 0;
 const reservedCategories = new Set(["全部档案", "全部檔案", "All archives"]);
-const contentFiles = {
-  "zh-CN": "../content/archives.json",
-  "zh-HK": "../content/archives.zh-HK.json",
-  "en-US": "../content/archives.en.json",
+export const archiveLocales = {
+  "zh-CN": {
+    contentFile: "../content/archives.json",
+    exportSubdir: "",
+    exportLabel: "downloadable archive records",
+    labels: {
+      department: "科室：",
+      collection: "编目范围：",
+      related: "相关人物：",
+      access: "访问范围：",
+      notes: "研究记录",
+      reference: "设定参考：",
+      disclaimer: "本文为基于公开设定的档案式改写，非游戏原文。",
+    },
+  },
+  "zh-HK": {
+    contentFile: "../content/archives.zh-HK.json",
+    exportSubdir: "zh-hk/",
+    exportLabel: "Traditional Chinese archive downloads",
+    labels: {
+      department: "科室：",
+      collection: "編目範圍：",
+      related: "相關人物：",
+      access: "訪問範圍：",
+      notes: "研究記錄",
+      reference: "設定參考：",
+      disclaimer: "本文為基於公開設定的檔案式改寫，非遊戲原文。",
+    },
+  },
+  "en-US": {
+    contentFile: "../content/archives.en.json",
+    exportSubdir: "en/",
+    exportLabel: "English archive downloads",
+    labels: {
+      department: "Department: ",
+      collection: "Collection: ",
+      related: "Related: ",
+      access: "Access: ",
+      notes: "Research notes",
+      reference: "Lore reference: ",
+      disclaimer:
+        "This is an archive-style adaptation based on public lore, not original game text.",
+    },
+  },
 };
+
+export function archiveExportPath(id, language = "zh-CN") {
+  const { exportSubdir } = archiveLocales[language] ?? archiveLocales["zh-CN"];
+  return `archives/${exportSubdir}RHINE-LAB-${id}.txt`;
+}
 
 export function validateContent(content) {
   const errors = [];
@@ -90,14 +135,14 @@ export function validateContent(content) {
 }
 
 export async function loadContent(language = "zh-CN") {
-  const file = contentFiles[language] ?? contentFiles["zh-CN"];
+  const { contentFile } = archiveLocales[language] ?? archiveLocales["zh-CN"];
   return validateContent(
-    JSON.parse(await fs.readFile(new URL(file, import.meta.url), "utf8")),
+    JSON.parse(await fs.readFile(new URL(contentFile, import.meta.url), "utf8")),
   );
 }
 
 export function archiveText(r, language = "zh-CN") {
-  if (language === "en-US") return `\uFEFFRHINE LAB · INTERNAL DATABASE\nFILE ${r.id} / ${r.title}\n${r.en}\n\nDepartment: ${r.department}\nCollection: ${r.date}\nRelated: ${r.lead}\nAccess: ${r.clearance}\n\n${r.abstract}\n\nResearch notes\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n\nLore reference: ${r.source}\nThis is an archive-style adaptation based on public lore, not original game text.\n`;
-  if (language === "zh-HK") return `\uFEFFRHINE LAB · INTERNAL DATABASE\nFILE ${r.id} / ${r.title}\n${r.en}\n\n科室：${r.department}\n編目範圍：${r.date}\n相關人物：${r.lead}\n訪問範圍：${r.clearance}\n\n${r.abstract}\n\n研究記錄\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n\n設定參考：${r.source}\n本文為基於公開設定的檔案式改寫，非遊戲原文。\n`;
-  return `\uFEFFRHINE LAB · INTERNAL DATABASE\nFILE ${r.id} / ${r.title}\n${r.en}\n\n科室：${r.department}\n编目范围：${r.date}\n相关人物：${r.lead}\n访问范围：${r.clearance}\n\n${r.abstract}\n\n研究记录\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n\n设定参考：${r.source}\n本文为基于公开设定的档案式改写，非游戏原文。\n`;
+  const { labels } = archiveLocales[language] ?? archiveLocales["zh-CN"];
+  const findings = r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n");
+  return `\uFEFFRHINE LAB · INTERNAL DATABASE\nFILE ${r.id} / ${r.title}\n${r.en}\n\n${labels.department}${r.department}\n${labels.collection}${r.date}\n${labels.related}${r.lead}\n${labels.access}${r.clearance}\n\n${r.abstract}\n\n${labels.notes}\n${findings}\n\n${labels.reference}${r.source}\n${labels.disclaimer}\n`;
 }

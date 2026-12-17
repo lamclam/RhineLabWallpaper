@@ -1,7 +1,7 @@
 import content from "../content/archives.json" with { type: "json" };
 import traditional from "../content/archives.zh-HK.json" with { type: "json" };
 import english from "../content/archives.en.json" with { type: "json" };
-import { language, localeEvent } from "./i18n";
+import { language, localeEvent, type Language } from "./i18n";
 
 export interface ArchiveRecord {
   id: string;
@@ -17,12 +17,28 @@ export interface ArchiveRecord {
   source: string;
 }
 
-const localized = () =>
-  language() === "en-US"
-    ? english
-    : language() === "zh-HK"
-      ? traditional
-      : content;
+const datasets: Record<Language, typeof content> = {
+  "zh-CN": content,
+  "zh-HK": traditional,
+  "en-US": english,
+};
+
+const categorySets: Record<Language, string[]> = {
+  "zh-CN": ["全部档案", ...content.categories],
+  "zh-HK": ["全部檔案", ...traditional.categories],
+  "en-US": ["All archives", ...english.categories],
+};
+
+const exportSubdirs: Record<Language, string> = {
+  "zh-CN": "",
+  "zh-HK": "zh-hk/",
+  "en-US": "en/",
+};
+
+const localized = () => datasets[language()];
+
+export const archiveExportPath = (id: string, lang: Language = language()) =>
+  `archives/${exportSubdirs[lang]}RHINE-LAB-${id}.txt`;
 
 // Preserve record object identities and array indices used by the live scene.
 // Navigation always uses the canonical source; translated labels are display data.
@@ -32,17 +48,12 @@ export const records: ArchiveRecord[] = content.records.map((record, index) =>
     get: () => localized().records[index][key as keyof ArchiveRecord],
   }]))) as ArchiveRecord,
 );
-const categorySets = [
-  ["全部档案", ...content.categories],
-  ["All archives", ...english.categories],
-  ["全部檔案", ...traditional.categories],
-];
-export const categories = [...categorySets[0]];
+export const categories = [...categorySets["zh-CN"]];
 export const archiveColumns = [...content.columns];
-export const categoryIndex = (value: string) => Math.max(...categorySets.map(set => set.indexOf(value)));
+export const categoryIndex = (value: string) =>
+  Math.max(...Object.values(categorySets).map(set => set.indexOf(value)));
 window.addEventListener(localeEvent, () => {
-  const set = language() === "en-US" ? categorySets[1] : language() === "zh-HK" ? categorySets[2] : categorySets[0];
-  categories.splice(0, categories.length, ...set);
+  categories.splice(0, categories.length, ...categorySets[language()]);
   archiveColumns.splice(0, archiveColumns.length, ...localized().columns);
 });
 

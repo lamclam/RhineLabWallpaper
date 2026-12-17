@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import {
+  archiveExportPath,
   loadContent,
   validateContent,
   archiveText,
@@ -12,13 +13,13 @@ const content = await loadContent();
 const english = await loadContent("en-US");
 const traditional = await loadContent("zh-HK");
 
-async function assertDownloadsMatch(dataset, language, subdir) {
+async function assertDownloadsMatch(dataset, language) {
   for (const record of dataset.records) {
     const formatted = archiveText(record, language);
     const text = (
       await readFile(
         new URL(
-          `../public/archives/${subdir}RHINE-LAB-${record.id}.txt`,
+          `../public/${archiveExportPath(record.id, language)}`,
           import.meta.url,
         ),
         "utf8",
@@ -30,10 +31,10 @@ async function assertDownloadsMatch(dataset, language, subdir) {
 }
 
 test("all forty downloads match the shared content, including the UTF-8 BOM", async () => {
-  await assertDownloadsMatch(content, "zh-CN", "");
+  await assertDownloadsMatch(content, "zh-CN");
 });
 test("all forty English downloads match the shared content, including the UTF-8 BOM", async () => {
-  await assertDownloadsMatch(english, "en-US", "en/");
+  await assertDownloadsMatch(english, "en-US");
 });
 test("all forty Traditional Chinese downloads match the shared content, including the UTF-8 BOM", async () => {
   for (const record of traditional.records) {
@@ -51,7 +52,7 @@ test("all forty Traditional Chinese downloads match the shared content, includin
       assert.ok(formatted.includes(heading), `${record.id} missing heading ${heading}`);
     }
   }
-  await assertDownloadsMatch(traditional, "zh-HK", "zh-hk/");
+  await assertDownloadsMatch(traditional, "zh-HK");
 });
 
 const invalidCases = [
